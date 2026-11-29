@@ -44,13 +44,24 @@ In order: hero (recording, "Watch the product tour", the specialists link) · fo
 | `media/shots/` | 42 full screenshots (light, dark, phone) as WebP | yes (about 4 MB) |
 | `media/crops/` | Close-ups cut from those screenshots (`capture/crops.py`) and from the app's own screens for the workspace, notes, powers, specialist trace, GitHub run and project preview | yes (under 1.5 MB) |
 | `assets/specialists/` | The ten specialist avatars | yes |
-| `media/video/` | Ten web videos (720p H.264 with sound) and their posters | yes (about 10 MB) |
+| `media/video/` | Fourteen web videos and their posters (eleven made on a sample account; three recorded for real, see below) | yes (about 14 MB) |
 | `media/og.jpg` | Share image | yes |
 | `media/master/`, `media/scenes/`, `media/raw/` | 1080p masters, edited scenes, raw recordings | no (large; rebuilt from `capture/`) |
 
 ### Disclosure
 
-The app footage is the **real app, running on sample content**. A sample account stands in for sign-in, a scripted model supplies the words (so every take is identical), and an in-memory database holds the sample chats, tasks and agents. The pages, clicks, typing, streaming, tool trace, approvals and task checks are the app's own code. The walkthroughs (install, Bridge, Cloud Run deploy) are **illustrated** in a drawn code-editor window: the commands are the ones in the README and `docs/deploy.md`, and the terminal output follows the real tools' formats, but nothing there is a recording of a real machine, and the Cloud Run commands have not yet been run against a live project. The page's footer says the output "may be representative". The phone-to-computer sequence in the hero video is also an illustration. The Windows installer is not shown.
+The app footage is the **real app, running on sample content**. A sample account stands in for sign-in, a scripted model supplies the words (so every take is identical), and an in-memory database holds the sample chats, tasks and agents. The pages, clicks, typing, streaming, tool trace, approvals and task checks are the app's own code. The walkthroughs (install, Bridge, Cloud Run deploy) are **illustrated** in a drawn code-editor window: the commands are the ones in the README and `docs/deploy.md`, and the terminal output follows the real tools' formats, but nothing there is a recording of a real machine, and the Cloud Run commands have not yet been run against a live project. The page's footer says the output "may be representative". The phone-to-computer sequence in the hero video is also an illustration. 
+### Three recordings that are not scripted
+
+Three videos on the page are real recordings, made on GitHub's machines with `capture/github-films/` (not part of the page, kept for the record):
+
+| Video | What it is | What is sample or stand-in |
+| --- | --- | --- |
+| `project-build` | The app building a one-page bakery site from one request, then its live preview, then the code | A real Gemini model (the key is a repository secret). Sign-in is the sign-in emulator on a sample account. The model's wording and code differ from run to run; the take shown is the first that built a project whose preview rendered. |
+| `specialist-work` | A research request handed to the Chameleon specialist; its web search shows in the activity trace; the answer comes back | A real Gemini model on the same sample account. The prices in the answer are what the model found, and were **not** checked by us. A take where the model answered without searching was thrown away, because it claimed to have checked sites it had not. |
+| `bridge-install` | The real Windows installer of the Bridge, run on a Windows Server test machine: the pairing page, what you allow, install, the Start menu folder, the tray icon, the status window showing it paired | It pairs with a **stand-in OpenLobs server** (`tests/helpers/bridgeTestServer.mts`), not the real app, and the machine shows a "Test Mode" mark. |
+
+Only speed and cuts were applied to these (`capture/film-edit.py`): waits are sped up or removed and nothing on screen is altered or added. `windows-film.yml` and `landing-films.yml` are the throwaway workflows that ran them; they do not belong in `.github/workflows` of the app.
 
 ### Rebuilding it (`capture/`)
 
@@ -70,4 +81,4 @@ Needs Node 22, Playwright (Chromium), ffmpeg, Python 3 with numpy, scipy and Pil
 
 ### Swapping in your own recordings
 
-Keep the file names. Replace `media/video/<name>.mp4` (and `<name>.webp` for the poster) and the page picks them up. A real recording of the Windows installer would replace `tutorial-bridge.mp4`; if you do that, change the walkthrough disclosure in the footer ("based on the project README and deployment guide").
+Keep the file names. Replace `media/video/<name>.mp4` (and `<name>.webp` for the poster) and the page picks them up. `tutorial-bridge.mp4` is still the drawn walkthrough; the real Windows installer recording is `bridge-install.mp4`.
