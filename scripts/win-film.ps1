@@ -61,25 +61,27 @@ function Find-Setup {
 }
 function Kids($win, $type) { return $win.FindAll($TS::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $type))) }
 
-function Dismiss-Popups {
+$script:lastPop = [datetime]::MinValue
+function Dismiss-Popups([switch]$Force) {
   # Windows itself sometimes shows a "System Properties: created a temporary paging file" notice on a fresh machine. It is not part
-  # of the installer, so it is closed before and during the recording.
-  foreach ($k in $AE::RootElement.FindAll($TS::Children, $ALL)) {
-    try {
-      if ($k.Current.Name -eq 'System Properties') {
-        foreach ($b in $k.FindAll($TS::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))) {
-          if ($b.Current.Name -match '^OK$') { ($b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)).Invoke(); Write-Host 'closed a Windows notice'; Start-Sleep -Milliseconds 500; break }
-        }
-      }
-    } catch {}
-  }
+  # of the installer, so it is closed before and during the recording. Looked for only now and then, because a scan is slow.
+  if (-not $Force -and ((Get-Date) - $script:lastPop).TotalSeconds -lt 15) { return }
+  $script:lastPop = Get-Date
+  try {
+    $cond = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'System Properties')
+    $k = $AE::RootElement.FindFirst($TS::Children, $cond)
+    if ($k) {
+      $btn = $k.FindFirst($TS::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'OK')))
+      if ($btn) { ($btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)).Invoke(); Write-Host 'closed a Windows notice'; Start-Sleep -Milliseconds 500 }
+    }
+  } catch { Write-Host "pop-up check: $_" }
 }
 function Win-Rect($win) { return $win.Current.BoundingRectangle }
 function Click-In($win, $dx, $dy) { $r = Win-Rect $win; Click-At ([int]($r.X + $dx)) ([int]($r.Y + $dy)) }
 function Hover-In($win, $dx, $dy) { $r = Win-Rect $win; Glide ([int]($r.X + $dx)) ([int]($r.Y + $dy)) 700 }
 
 # ---- start the screen recording ----
-Dismiss-Popups; Start-Sleep -Seconds 1; Dismiss-Popups
+Dismiss-Popups -Force
 $video = Join-Path $Out 'bridge-install-raw.mp4'
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $Ffmpeg
@@ -98,18 +100,34 @@ try {
   Start-Process -FilePath $Installer
   Pause-For 4
   $page = 0; $seen = @{}; $t0 = Get-Date
+  $tick = 0
   while (((Get-Date) - $t0).TotalSeconds -lt 240) {
+   try {
     Dismiss-Popups
     $win = Find-Setup
+    if ((($tick++) % 8) -eq 0) { Write-Host ("loop: window={0} pages={1} t={2:n0}s" -f [bool]$win, $page, ((Get-Date) - $t0).TotalSeconds) }
     if (-not $win) { if ($page -gt 0) { break } else { Start-Sleep -Seconds 1; continue } }
     $next = $null
     foreach ($b in (Kids $win ([System.Windows.Automation.ControlType]::Button))) { if ($b.Current.IsEnabled -and $b.Current.Name -match '^&?(Next|Install|Finish)') { $next = $b; break } }
     # While files are being copied there is no enabled button: just wait and let the progress bar run.
-    if (-not $next) { Start-Sleep -Milliseconds 700; continue }
-    $label = $next.Current.Name -replace '&', ''
-    $isConnect = $null -ne (Find-ByName 'Pairing code' $win)
-    $isPerm = $null -ne (Find-ByName 'may do on this computer' $win)
-    $key = if ($isConnect) { 'connect' } elseif ($isPerm) { 'perm' } else { $label }
+    $usePos = $false
+    if (-not $next) {
+      if (($tick % 8) -eq 1) { Write-Host 'wizard is open, no button ready yet' }
+      if (-not $script:winSeen) { $script:winSeen = Get-Date }
+      # If the buttons are not exposed to UI Automation on this machine, the page is driven by position instead (the window has a fixed size).
+      if ($page -lt 3 -and ((Get-Date) - $script:winSeen).TotalSeconds -gt 12) { $usePos = $true } else { Start-Sleep -Milliseconds 700; continue }
+    }
+    if ($usePos) {
+      $isConnect = ($page -eq 0); $isPerm = ($page -eq 1); $label = if ($page -eq 2) { 'Install' } else { 'Next' }
+      $key = "pos$page"
+      Write-Host "driving page $($page + 1) by position"
+    } else {
+      $script:winSeen = $null
+      $label = $next.Current.Name -replace '&', ''
+      $isConnect = $null -ne (Find-ByName 'Pairing code' $win)
+      $isPerm = $null -ne (Find-ByName 'may do on this computer' $win)
+      $key = if ($isConnect) { 'connect' } elseif ($isPerm) { 'perm' } else { $label }
+    }
     if ($seen[$key]) { Start-Sleep -Milliseconds 700; continue }   # already handled; the window is changing page
     $seen[$key] = $true
     $page++
@@ -127,9 +145,10 @@ try {
       # Left at the default (nothing extra allowed); the cursor rests on the choice so it can be read.
       Hover-In $win 120 153; Pause-For 3
     }
-    Click-El $next
+    if ($usePos) { Click-In $win 463 441; $script:winSeen = $null } else { Click-El $next }
     if ($label -match 'Install') { Pause-For 1.5 }
     Pause-For 2.0
+   } catch { Write-Host "loop error: $_"; Start-Sleep -Seconds 1 }
   }
   Write-Host "wizard pages filmed: $page"
 
