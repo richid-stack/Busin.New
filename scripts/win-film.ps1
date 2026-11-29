@@ -72,7 +72,7 @@ function Dismiss-Popups([switch]$Force) {
     $k = $AE::RootElement.FindFirst($TS::Children, $cond)
     if ($k) {
       $btn = $k.FindFirst($TS::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'OK')))
-      if ($btn) { ($btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)).Invoke(); Write-Host 'closed a Windows notice'; Start-Sleep -Milliseconds 500 }
+      if ($btn) { Click-El $btn; Write-Host 'closed a Windows notice'; Start-Sleep -Milliseconds 500 }
     }
   } catch { Write-Host "pop-up check: $_" }
 }
@@ -115,7 +115,11 @@ try {
       if (($tick % 8) -eq 1) { Write-Host 'wizard is open, no button ready yet' }
       if (-not $script:winSeen) { $script:winSeen = Get-Date }
       # If the buttons are not exposed to UI Automation on this machine, the page is driven by position instead (the window has a fixed size).
-      if ($page -lt 3 -and ((Get-Date) - $script:winSeen).TotalSeconds -gt 12) { $usePos = $true } else { Start-Sleep -Milliseconds 700; continue }
+      if ($page -lt 3 -and ((Get-Date) - $script:winSeen).TotalSeconds -gt 12) { $usePos = $true }
+      elseif ($page -ge 3 -and ((Get-Date) - $script:winSeen).TotalSeconds -gt 10) {
+        # Copying has finished once the last page shows; its Finish button sits where Next was. Pressed until the window closes.
+        Write-Host 'pressing Finish by position'; Pause-For 2.5; Click-In $win 463 441; $script:winSeen = Get-Date; Pause-For 2; continue
+      } else { Start-Sleep -Milliseconds 700; continue }
     }
     if ($usePos) {
       $isConnect = ($page -eq 0); $isPerm = ($page -eq 1); $label = if ($page -eq 2) { 'Install' } else { 'Next' }
