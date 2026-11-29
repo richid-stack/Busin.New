@@ -172,8 +172,8 @@ class Film {
 
 const PROJECT_PROMPT = "Build a one-page website for Akosua's Bakery in Osu, Accra. Warm cream background and a serif headline that says \"Bread that tastes like home.\" Show sugar bread, butter loaf and tea bread with prices in GHS, and an \"Order for tomorrow\" button. Make it a project with index.html, styles.css and app.js."
 const SPECIALIST_PROMPTS = [
-  'Compare the three best invoicing apps for a small shop in Ghana. Check each one’s current price on its own website and tell me which is cheapest.',
-  'This is a research job. Use your researcher agent Chameleon to compare the three best invoicing apps for a small shop in Ghana. Check each one’s current price on its own website and tell me which is cheapest.'
+  'This is a research job. Use your researcher agent Chameleon. It has to search the web and read each app’s own pricing page before it answers. Compare the three best invoicing apps for a small shop in Ghana, give each price with its link, and tell me which is cheapest.',
+  'Use your researcher agent Chameleon for this. It must search the web for each app’s pricing page first. Which invoicing app is cheapest for a small shop in Ghana? Name three and give each price with its link.'
 ]
 
 async function projectScene(browser) {
@@ -238,6 +238,7 @@ async function specialistScene(browser) {
     if (!handed || /free allowance|rate limit|busy right now|reached its/i.test(text.slice(-1500))) { note(`[specialist] ${m} did not hand over (or hit a limit), trying again`); if (!handed && attempt >= 1) gone.add(m); await f.stop(false); continue }
     await sleep(1200)
     // Open the specialist's steps so the work is visible, then show the answer.
+    let searchedOk = false
     try {
       await f.shot('closed')
       const rows = page.locator('button[aria-expanded="false"]'); let opened = 0
@@ -247,8 +248,13 @@ async function specialistScene(browser) {
         await f.click(rows.nth(i), 700).catch(() => {}); opened++; await sleep(1400)
       }
       f.mark('steps-open'); await f.shot('open')
+      // A recording is only kept if the specialist really searched: the trace must show a finished web search, not a failed or skipped one.
+      const seen = await page.evaluate(() => document.body.innerText)
+      searchedOk = /Searched the web/i.test(seen) && !/Web search unavailable/i.test(seen)
+      note(`[specialist] searched=${searchedOk}`)
       await sleep(1800); await f.wheel(900, 24, 45); await sleep(2600)
     } catch (e) { note(`[specialist] steps: ${redact(e.message).slice(0, 140)}`) }
+    if (!searchedOk) { note(`[specialist] ${m} did not search the web, trying again`); await f.stop(false); continue }
     f.mark('end')
     const dur = await f.stop()
     notes.scenes.specialist = { model: m, seconds: dur, marks: f.marks, attempt: attempt + 1, prompt }
