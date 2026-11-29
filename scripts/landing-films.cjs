@@ -162,7 +162,7 @@ class Film {
     if (fr.length < 2) throw new Error('no frames for ' + this.name)
     const list = fr.map((x, i) => `file '${x.f}'\nduration ${Math.max(0.001, (fr[i + 1] ? fr[i + 1].t - x.t : 0.25)).toFixed(4)}`).join('\n') + `\nfile '${fr[fr.length - 1].f}'\n`
     fs.writeFileSync(`${this.dir}/list.txt`, list)
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', `${this.dir}/list.txt`, '-vf', `fps=30,scale=${Math.round(W * DPR)}:${Math.round(H * DPR)}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${OUT}/${this.name}.mp4`])
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', `${this.dir}/list.txt`, '-vf', `fps=30,scale=${2 * Math.round(W * DPR / 2)}:${2 * Math.round(H * DPR / 2)}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${OUT}/${this.name}.mp4`])
     const dur = fr[fr.length - 1].t
     note(`  ${this.name}: ${fr.length} frames over ${dur.toFixed(1)} s`)
     fs.rmSync(this.dir, { recursive: true, force: true })
