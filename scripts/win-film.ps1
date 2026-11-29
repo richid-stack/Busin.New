@@ -63,25 +63,31 @@ function Kids($win, $type) { return $win.FindAll($TS::Descendants, (New-Object S
 
 $script:lastPop = [datetime]::MinValue
 function Dismiss-Popups([switch]$Force) {
-  # Windows itself sometimes shows a "System Properties: created a temporary paging file" notice on a fresh machine. It is not part
-  # of the installer, so it is closed before and during the recording. Looked for only now and then, because a scan is slow.
-  if (-not $Force -and ((Get-Date) - $script:lastPop).TotalSeconds -lt 15) { return }
+  # Windows itself sometimes shows notices of its own on a fresh machine ("created a temporary paging file", then the System Properties and
+  # Performance Options windows behind it). They are not part of the installer, so they are closed, without moving the mouse, before
+  # and during the recording. Looked for only now and then, because a scan is slow.
+  if (-not $Force -and ((Get-Date) - $script:lastPop).TotalSeconds -lt 10) { return }
   $script:lastPop = Get-Date
-  try {
-    $cond = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'System Properties')
-    $k = $AE::RootElement.FindFirst($TS::Children, $cond)
-    if ($k) {
-      $btn = $k.FindFirst($TS::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'OK')))
-      if ($btn) { Click-El $btn; Write-Host 'closed a Windows notice'; Start-Sleep -Milliseconds 500 }
-    }
-  } catch { Write-Host "pop-up check: $_" }
+  foreach ($name in 'System Properties', 'Performance Options') {
+    try {
+      $cond = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, $name)
+      $k = $AE::RootElement.FindFirst($TS::Children, $cond)
+      if (-not $k) { continue }
+      try { ($k.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)).Close() }
+      catch {
+        $btn = $k.FindFirst($TS::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'OK')))
+        if ($btn) { Click-El $btn }
+      }
+      Write-Host "closed a Windows window: $name"; Start-Sleep -Milliseconds 400
+    } catch { Write-Host "pop-up check: $_" }
+  }
 }
 function Win-Rect($win) { return $win.Current.BoundingRectangle }
 function Click-In($win, $dx, $dy) { $r = Win-Rect $win; Click-At ([int]($r.X + $dx)) ([int]($r.Y + $dy)) }
 function Hover-In($win, $dx, $dy) { $r = Win-Rect $win; Glide ([int]($r.X + $dx)) ([int]($r.Y + $dy)) 700 }
 
 # ---- start the screen recording ----
-Dismiss-Popups -Force
+Dismiss-Popups -Force; Start-Sleep -Seconds 3; Dismiss-Popups -Force; Start-Sleep -Seconds 2; Dismiss-Popups -Force
 $video = Join-Path $Out 'bridge-install-raw.mp4'
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $Ffmpeg
