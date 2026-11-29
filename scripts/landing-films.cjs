@@ -170,7 +170,7 @@ class Film {
   }
 }
 
-const PROJECT_PROMPT = "Build a one-page website for Akosua's Bakery in Osu, Accra. Warm cream background and a serif headline that says \"Bread that tastes like home.\" Show sugar bread, butter loaf and tea bread with prices in GHS, and an \"Order for tomorrow\" button. Make it a project with index.html, styles.css and app.js."
+const PROJECT_PROMPT = "Build a one-page website for Akosua's Bakery in Osu, Accra. Warm cream background and a serif headline that says \"Bread that tastes like home.\" Show sugar bread, butter loaf and tea bread with prices in GHS, and an \"Order for tomorrow\" button. Make it a project: one index.html with the styles inside a <style> tag and the script inside a <script> tag, plus a short README.md."
 const SPECIALIST_PROMPTS = [
   'This is a research job. Use your researcher agent Chameleon. It has to search the web and read each app’s own pricing page before it answers. Compare the three best invoicing apps for a small shop in Ghana, give each price with its link, and tell me which is cheapest.',
   'Use your researcher agent Chameleon for this. It must search the web for each app’s pricing page first. Which invoicing app is cheapest for a small shop in Ghana? Name three and give each price with its link.'
@@ -197,15 +197,20 @@ async function projectScene(browser) {
     note(`[project] settled=${done} created=${created}`)
     if (created < 2 || /free allowance|rate limit|busy right now|reached its/i.test(text.slice(-1500))) { note(`[project] ${m} did not finish a project, next`); gone.add(m); await f.stop(false); continue }
     await sleep(1500)
+    let previewOk = false
     try {
       await f.click(page.getByRole('tab', { name: 'Preview' }), 800); f.mark('preview'); await sleep(3000)
       await f.shot('preview')
+      const pv = await page.evaluate(() => document.body.innerText)
+      previewOk = !/preview cannot show/i.test(pv)
+      note(`[project] preview shows the page: ${previewOk}`)
       const html = page.frameLocator('iframe[title^="Preview of"]').locator('html')
       await html.evaluate(async el => { const w = el.ownerDocument.defaultView; const max = el.scrollHeight - w.innerHeight; const t0 = performance.now(); await new Promise(res => { const step = () => { const p = Math.min(1, (performance.now() - t0) / 3500); w.scrollTo(0, max * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2)); p < 1 ? requestAnimationFrame(step) : res() }; step() }) }).catch(() => {})
       await sleep(1200)
       await html.evaluate(el => el.ownerDocument.defaultView.scrollTo({ top: 0, behavior: 'smooth' })).catch(() => {})
       await sleep(1400)
     } catch (e) { note(`[project] preview: ${redact(e.message).slice(0, 140)}`) }
+    if (!previewOk) { note(`[project] ${m} built a page the preview cannot show, next`); await f.stop(false); continue }
     try { await f.click(page.getByRole('tab', { name: /^Code$/ }), 700); f.mark('code'); await sleep(2600); await f.shot('code') } catch (e) { note(`[project] code tab: ${redact(e.message).slice(0, 100)}`) }
     try { await f.click(page.getByRole('tab', { name: 'Preview' }), 700); await sleep(2200) } catch {}
     f.mark('end')
