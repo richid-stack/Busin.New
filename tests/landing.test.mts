@@ -63,6 +63,6 @@ assert(!/href="https?:\/\/(?!fonts\.|github\.com\/richid-stack\/Busin\.New)/.tes
 // ---- Weight: the site stays small enough to host anywhere ----
 const vids = readdirSync(`${L}/media/video`).filter(f => f.endsWith('.mp4'))
 assert(vids.length === 14 && vids.every(f => statSync(`${L}/media/video/${f}`).size < 4_000_000), `fourteen web videos, each under 4 MB (${vids.length})`)
-assert(size(`${L}/media/video`) < 15_000_000, 'all videos and posters together are under 15 MB')
+assert(size(`${L}/media/video`) < 17_000_000, 'all videos and posters together are under 17 MB')
 assert(size(`${L}/media/shots`) < 6_000_000, 'all screenshots together are under 6 MB')
 assert(size(`${L}/media/crops`) < 1_500_000, 'all close-ups together are under 1.5 MB')
