@@ -1,0 +1,86 @@
+{
+ "scenes": {
+  "reef": {
+   "model": "google/gemini-3.5-flash",
+   "seconds": 146.60568499565125,
+   "marks": {
+    "start": 2.45,
+    "feed-scrolled": 5.89,
+    "projects": 11.31,
+    "searched": 14.94,
+    "project": 18.91,
+    "needs": 27.21,
+    "install-dialog": 31.28,
+    "added": 34.51,
+    "agents": 38.26,
+    "chat-with-agent": 41.91,
+    "sent": 57.7,
+    "deck-file": 68.24,
+    "answer-done": 89.26,
+    "deck-open": 97.09,
+    "deck-flipped": 110.97,
+    "back-in-reef": 114.44,
+    "share-dialog": 121.54,
+    "scan-blocked": 135.6,
+    "shared": 146.25,
+    "end": 146.33
+   },
+   "attempt": 1,
+   "scanBlocked": true
+  }
+ },
+ "log": [
+  "  (signed out after opening /workflows, signing in again)",
+  "  (signed out after opening /workflows, signing in again)",
+  "[warm] pages visited once off camera",
+  "[reef] seeded: {\"official\":{\"status\":200,\"sample\":\"{\\\"results\\\":[{\\\"name\\\":\\\"career-coach\\\",\\\"status\\\":\\\"created\\\"},{\\\"name\\\":\\\"code-reviewer\\\",\\\"status\\\":\\\"created\\\"},{\\\"name\\\":\\\"contract-reader\\\",\\\"status\\\":\\\"created\\\"},{\\\"name\\\":\\\"data-analyst\\\",\\\"status\\\":\\\"created\\\"},{\\\"name\\\":\\\"dec\"},\"people\":[[\"efua\",200],[\"yaw_o\",200],[\"kwesi\",200]],\"me\":200}",
+  "[reef] attempt 1 with google/gemini-3.5-flash",
+  "  [reef] start at 2.45s",
+  "  [reef] feed-scrolled at 5.89s",
+  "  [reef] projects at 11.31s",
+  "  [reef] searched at 14.94s",
+  "  [reef] project at 18.91s",
+  "  [reef] needs at 27.21s",
+  "  [reef] install-dialog at 31.28s",
+  "  [reef] added at 34.51s",
+  "  [reef] agents at 38.26s",
+  "  [reef] chat-with-agent at 41.91s",
+  "  [reef] sent at 57.7s",
+  "  [reef] deck-file at 68.24s",
+  "  [reef] answer-done at 89.26s",
+  "[reef] deck file=true settled=true",
+  "  [reef] deck-open at 97.09s",
+  "  [reef] deck-flipped at 110.97s",
+  "  [reef] back-in-reef at 114.44s",
+  "  [reef] share-dialog at 121.54s",
+  "  [reef] scan-blocked at 135.6s",
+  "[reef] the check refused the pasted key: true",
+  "  [reef] shared at 146.25s",
+  "  [reef] end at 146.33s",
+  "  reef: 3000 frames over 146.6 s"
+ ],
+ "reefSeed": {
+  "official": {
+   "status": 200,
+   "sample": "{\"results\":[{\"name\":\"career-coach\",\"status\":\"created\"},{\"name\":\"code-reviewer\",\"status\":\"created\"},{\"name\":\"contract-reader\",\"status\":\"created\"},{\"name\":\"data-analyst\",\"status\":\"created\"},{\"name\":\"dec"
+  },
+  "people": [
+   [
+    "efua",
+    200
+   ],
+   [
+    "yaw_o",
+    200
+   ],
+   [
+    "kwesi",
+    200
+   ]
+  ],
+  "me": 200
+ },
+ "results": {
+  "reef": true
+ }
+}

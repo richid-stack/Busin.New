@@ -1,0 +1,225 @@
+[info] Using `[36mindex.html[39m` as renderer template.
+[unplugin-vue-components] component "ModalConfirm"(/home/runner/work/Busin.New/Busin.New/src/components/settings/ModalConfirm.vue) has naming conflicts with other components, ignored.
+
+  [32m[1mVITE[22m v8.3.0[39m  [2mready in [0m[1m760[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m3100[22m/[39m
+[2m11:51:42 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33m@ai-sdk/vue, ai, ofetch[32m[39m
+[2m11:51:43 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:51:45 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33m@comark/vue, @comark/vue/parse, @comark/vue/plugins/shiki, @shikijs/langs/c, @shikijs/langs/cpp, @shikijs/langs/css, @shikijs/langs/diff, @shikijs/langs/dockerfile, @shikijs/langs/go, @shikijs/langs/graphql, @shikijs/langs/html, @shikijs/langs/java, @shikijs/langs/kotlin, @shikijs/langs/php, @shikijs/langs/python, @shikijs/langs/ruby, @shikijs/langs/rust, @shikijs/langs/sql, @shikijs/langs/swift, @shikijs/langs/toml, @shikijs/langs/xml, @vue-flow/background, @vue-flow/controls, @vue-flow/core, @vue-flow/minimap, dagre, date-fns, vue-chrts, zod[32m[39m
+[2m11:51:45 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+(node:4596) MetadataLookupWarning: received unexpected error = Request failed with status code 401 code = UNKNOWN
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m11:51:48 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:51:48 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependency optimized: [33mvue-router/experimental[32m[39m
+[2m11:51:48 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+[chat] model error: Invalid input for tool create_presentation: AI_TypeValidationError: Type validation failed: Value: {"slides":[{"title":"Akosua's Bakery Loan Proposal","bullets":["Seeking a GH₵60,000 loan to fund equipment acquisition","Prepared for bank review"],"notes":"Presentation for bank loan request by Akosua's Bakery."},{"title":"Akosua's Bakery Is Expanding Operations","notes":"Overview of recent expansion and primary product success.","bullets":["Opened a second shop in Labone in September","Sugar bread remains our best-selling product"]},{"notes":"Demonstrating strong sales traction and growing demand.","title":"Weekly Orders and Revenue Have Grown Significantly","bullets":["Weekly orders grew from 120 to 190 since January","Average order value is GH₵85"]},{"notes":"Details of the financing requested from the bank.","title":"Requesting GH₵60,000 Loan to Buy a Second Oven","bullets":["Loan request amount: GH₵60,000","Purpose: Acquisition of a second commercial oven"]},{"bullets":["The second oven would double what we can bake","Enables the bakery to meet surging demand across both locations"],"title":"New Equipment Will Double Baking Capacity","notes":"Explaining operational efficiency and capacity growth."},{"bullets":["Monthly repayment capacity: GH₵2,750","Repayment term: 24 months"],"title":"Repayment Plan of GH₵2,750 Monthly for 24 Months","notes":"Structuring a reliable repayment schedule over 2 years."}],"title":"Akosua's Bakery - GH₵60,000 Loan Proposal"}.
+Error message: [
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      0,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      1,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      2,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      3,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      4,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      5,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  }
+]
+[chat] model error: AI_InvalidToolInputError: Invalid input for tool create_presentation: AI_TypeValidationError: Type validation failed: Value: {"slides":[{"title":"Akosua's Bakery Loan Proposal","bullets":["Seeking a GH₵60,000 loan to fund equipment acquisition","Prepared for bank review"],"notes":"Presentation for bank loan request by Akosua's Bakery."},{"title":"Akosua's Bakery Is Expanding Operations","notes":"Overview of recent expansion and primary product success.","bullets":["Opened a second shop in Labone in September","Sugar bread remains our best-selling product"]},{"notes":"Demonstrating strong sales traction and growing demand.","title":"Weekly Orders and Revenue Have Grown Significantly","bullets":["Weekly orders grew from 120 to 190 since January","Average order value is GH₵85"]},{"notes":"Details of the financing requested from the bank.","title":"Requesting GH₵60,000 Loan to Buy a Second Oven","bullets":["Loan request amount: GH₵60,000","Purpose: Acquisition of a second commercial oven"]},{"bullets":["The second oven would double what we can bake","Enables the bakery to meet surging demand across both locations"],"title":"New Equipment Will Double Baking Capacity","notes":"Explaining operational efficiency and capacity growth."},{"bullets":["Monthly repayment capacity: GH₵2,750","Repayment term: 24 months"],"title":"Repayment Plan of GH₵2,750 Monthly for 24 Months","notes":"Structuring a reliable repayment schedule over 2 years."}],"title":"Akosua's Bakery - GH₵60,000 Loan Proposal"}.
+Error message: [
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      0,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      1,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      2,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      3,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      4,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  },
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "layout",
+    "options": [
+      "title",
+      "content",
+      "table"
+    ],
+    "path": [
+      "slides",
+      5,
+      "layout"
+    ],
+    "message": "Invalid discriminator value. Expected 'title' | 'content' | 'table'"
+  }
+]
