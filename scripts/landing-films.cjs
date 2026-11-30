@@ -23,7 +23,7 @@ const W = 1440, H = 900, DPR = 1.25
 const ONLY = (process.env.FILM_SCENES || 'automation,reef').split(',')
 const MODELS = (process.env.LIVE_MODELS || 'google/gemini-3.8-flash,google/gemini-3.5-flash,google/gemini-3.1-flash-lite,groq/gpt-oss-120b,groq/gpt-oss-20b,groq/qwen3.8-27b').split(',')
 const KEYS = { google: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY' }
-const usable = LOCAL ? ['google/gemini-3.5-flash'] : MODELS.filter(m => process.env[KEYS[m.split('/')[0]]])
+const usable = LOCAL ? ['google/gemini-3.5-flash'] : MODELS.filter(m => process.env[KEYS[m.split('/')[0]]]).sort((a, b) => (b === 'google/gemini-3.5-flash') - (a === 'google/gemini-3.5-flash'))
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true })
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -335,6 +335,18 @@ async function bringTo(f, page, text, fx, fy, ms = 1100) {
   await f.drag(sx, sy, sx + dx, sy + dy, ms)
 }
 
+/** Scrolls the scrollable part of the open dialog (the test-run log) to the bottom or the top, eased, over `ms`. */
+async function dialogScroll(page, to, ms) {
+  const ok = await page.evaluate(async ({ to, ms }) => {
+    const d = [...document.querySelectorAll('[role=dialog]')].pop(); if (!d) return false
+    const el = [d, ...d.querySelectorAll('*')].find(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 40 })
+    if (!el) return false
+    const from = el.scrollTop, target = to === 'bottom' ? el.scrollHeight - el.clientHeight : 0, t0 = performance.now()
+    await new Promise(res => { const step = () => { const p = Math.min(1, (performance.now() - t0) / ms); el.scrollTop = from + (target - from) * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2); p < 1 ? requestAnimationFrame(step) : res() }; step() })
+    return true
+  }, { to, ms })
+  if (!ok) throw new Error('no scrollable dialog')
+}
 /** The first time the browser asks for a page, the dev server may bundle new dependencies and reload it. Do that once, off camera. */
 async function prewarm(browser) {
   const f = new Film('warm')
@@ -404,8 +416,11 @@ async function automationScene(browser) {
     }
     await sleep(2200)
     // Look through what each step did, then approve.
-    const log = page.locator('div.overflow-y-auto').filter({ hasText: 'Cedi rates' }).first()
-    try { await log.evaluate(async el => { const max = el.scrollHeight - el.clientHeight; const t0 = performance.now(); await new Promise(res => { const step = () => { const p = Math.min(1, (performance.now() - t0) / 5200); el.scrollTo(0, max * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2)); p < 1 ? requestAnimationFrame(step) : res() }; step() }) }); await sleep(900); await log.evaluate(el => el.scrollTo({ top: 0, behavior: 'smooth' })); await sleep(1400) } catch (e) { note(`[automation] log scroll: ${redact(e.message).slice(0, 100)}`) }
+    // Look through what each step did: scroll the log the way a person reads it, then back to the approval card.
+    try {
+      await dialogScroll(page, 'bottom', 6200); await sleep(1100)
+      await dialogScroll(page, 'top', 2200); await sleep(900)
+    } catch (e) { note(`[automation] log scroll: ${redact(e.message).slice(0, 100)}`) }
     f.mark('looked')
     await f.click(page.getByPlaceholder('Add a comment (optional)').first(), 700); await f.type('Looks right. Post it.', 40); await sleep(500)
     await f.click(page.getByRole('button', { name: 'Approve' }).first(), 700); f.mark('approved')
@@ -417,7 +432,7 @@ async function automationScene(browser) {
     await f.shot('done')
     if (!finished || !completed) { note(`[automation] the run did not complete after approval, trying again`); await f.stop(false); continue }
     // Scroll the finished log to the last step (the post and its answer).
-    try { await log.evaluate(el => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })); await sleep(2800); await f.shot('post-step') } catch {}
+    try { await dialogScroll(page, 'bottom', 2600); await sleep(1800); await f.shot('post-step') } catch (e) { note(`[automation] post scroll: ${redact(e.message).slice(0, 100)}`) }
     f.mark('post-seen')
     await f.click(page.getByRole('button', { name: 'Close' }).first(), 700); await sleep(1200)
     // Back on the canvas every step shows how it went: look along it, from the branch to the last step.
@@ -441,7 +456,7 @@ async function automationScene(browser) {
 // ---------------------------------------------------------------------------------------------------------------------
 // The Reef: find an official agent, add it with its permissions shown, use it for real work, then share one back (and meet the safety scan).
 // ---------------------------------------------------------------------------------------------------------------------
-const DECK_PROMPT = "Make a 6-slide deck for Akosua's Bakery to show our bank, asking for a GH₵60,000 loan to buy a second oven. Facts to use: we opened a second shop in Labone in September, weekly orders grew from 120 to 190 since January, sugar bread is our best seller, and the oven would double what we can bake. Go straight to the file."
+const DECK_PROMPT = "Make a 6-slide deck for Akosua's Bakery to show our bank, asking for a GH₵60,000 loan to buy a second oven. Facts to use, and nothing else: we opened a second shop in Labone in September; weekly orders grew from 120 to 190 since January; the average order is GH₵85; sugar bread is our best seller; the oven would double what we can bake; we can repay GH₵2,750 a month for 24 months. Make slide 4 a table comparing January with now (weekly orders, weekly sales, shops). Go straight to the file."
 const apiAs = (tok, p, init = {}) => fetch(`${BASE}${p}`, { ...init, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', Accept: 'application/json', ...(init.headers || {}) } })
 async function signUp(email, name) {
   const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: PASSWORD, returnSecureToken: true, displayName: name }) })
@@ -525,13 +540,19 @@ async function reefScene(browser) {
     if (!LOCAL && (fileAt == null || /free allowance|rate limit|busy right now|reached its/i.test(text.slice(-1500)))) { note(`[reef] ${m} did not make a deck, trying again`); gone.add(m); await f.stop(false); continue }
     await sleep(1500)
     try {
-      await f.click(page.getByRole('button', { name: 'Open', exact: true }).last(), 800); await sleep(3500); f.mark('deck-open'); await f.shot('deck-open')
-      for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowRight'); await sleep(1400) }
+      const openBtn = page.getByRole('button', { name: 'Open', exact: true }).last()
+      await openBtn.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'smooth' })); await sleep(1400)
+      await f.click(openBtn, 800); await sleep(3500); f.mark('deck-open'); await f.shot('deck-open')
+      for (const n of [2, 3, 4, 5, 6]) { await f.click(page.getByRole('button', { name: new RegExp(`^Slide ${n}:`) }).first(), 600); await sleep(n === 4 ? 2600 : 1500); if (n === 4) await f.shot('deck-table') }
       f.mark('deck-flipped'); await f.shot('deck-flipped')
     } catch (e) { note(`[reef] open deck: ${redact(e.message).slice(0, 140)}`) }
     // Back to the Reef: share a copy of it.
-    await f.click(page.getByRole('link', { name: /Explore/ }).first(), 700).catch(() => {}); await sleep(900)
-    await f.click(page.getByRole('link', { name: /The Reef/ }).first(), 700).catch(() => {}); await sleep(2200); f.mark('back-in-reef'); await f.shot('back-in-reef')
+    // Back to The Reef from the sidebar (its group may need opening first).
+    const reefLink = page.getByRole('link', { name: /^The Reef$/ }).first()
+    if (!(await reefLink.isVisible().catch(() => false))) { await f.click(page.getByRole('button', { name: /Explore/ }).first(), 600).catch(() => {}); await sleep(900) }
+    if (await reefLink.isVisible().catch(() => false)) await f.click(reefLink, 700).catch(() => {})
+    if (!/\/reef/.test(page.url())) { note('[reef] sidebar link not found, opening The Reef by address'); await page.goto(`${BASE}/reef`, { waitUntil: 'domcontentloaded' }) }
+    await sleep(2200); f.mark('back-in-reef'); await f.shot('back-in-reef')
     await f.click(page.getByRole('link', { name: 'Projects' }).first(), 800); await sleep(1800)
     await f.click(page.getByRole('button', { name: 'Share' }).first(), 800); await sleep(2200); f.mark('share-dialog'); await f.shot('share-dialog')
     const name = page.getByPlaceholder('shop-assistant')
