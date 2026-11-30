@@ -113,8 +113,79 @@ WINDOWS = build_cfg('real-windows', (1230, 922), [
     (('status', 0.3), None, '<b>Paired</b>, and ready.'),
 ], prescale=True)
 
-SCENES_REAL = {'real_project': PROJECT, 'real_specialist': SPECIALIST, 'real_windows': WINDOWS}
-BY_SHORT = {'project': 'real_project', 'specialist': 'real_specialist', 'windows': 'real_windows'}
+
+# ---- the Morning brief automation: live data, an AI note, a person's approval, a post (16:10 recording) ---------------
+AUTOMATION = build_cfg('real-automation', (1474, 922), [
+    ('list', 2.0, 3.3, 1.0),       # the workflow in the list
+    ('open', 3.3, 5.0, 1.0),       # opened, with the node library beside the canvas
+    ('over', 5.0, 13.0, 4.0),      # the library is put away, the app lays the steps out: the whole flow
+    ('zoom', 13.0, 21.0, 1.8),     # in on the flow with the wheel
+    ('pan', 21.0, 33.5, 2.2),      # along it: the timer, the two data steps, the one that picks the numbers
+    ('cfg', 33.5, 42.0, 2.0),      # one step opened: the formulas
+    ('run', 42.0, 47.0, 1.4),      # back out, Test Run, Run
+    ('wait', 47.0, 57.3, 4.0),     # it runs: real calls, a real model
+    ('note', 57.3, 70.2, 1.35),    # the note and the log, waiting for approval
+    ('ok', 70.2, 75.3, 1.5),       # a comment, Approve
+    ('done', 75.3, 84.8, 1.3),     # approved, completed, the post
+    ('after', 86.5, 95.0, 2.0),    # the canvas after the run: the branch that ran
+    ('end', 95.0, 103.3, 2.2),     # along to the last step
+    ('live', 103.3, 115.5, 2.2),   # Deploy
+], [
+    (0.0, 1.0, .5, .5), (('list', 0.6), 1.25, .3, .3), (('open', 0.0), 1.0, .5, .5),
+    (('over', 0.0), 1.0, .5, .5), (('over', 1.2), 1.12, .5, .52), (('zoom', 0.0), 1.45, .5, .5),
+    (('pan', 0.0), 1.45, .36, .52), (('pan', 4.0), 1.45, .56, .52), (('cfg', 0.0), 1.35, .66, .45), (('cfg', 3.8), 1.35, .66, .45),
+    (('run', 0.0), 1.0, .5, .5), (('run', 2.0), 1.35, .5, .5), (('wait', 0.0), 1.3, .5, .55), (('wait', 1.8), 1.3, .5, .55),
+    (('note', 0.0), 1.3, .5, .3), (('note', 2.2), 1.2, .5, .45), (('note', 5.5), 1.15, .5, .5), (('note', 9.0), 1.3, .5, .35),
+    (('ok', 0.0), 1.3, .5, .4), (('ok', 3.2), 1.3, .5, .4),
+    (('done', 0.0), 1.3, .5, .35), (('done', 2.6), 1.2, .5, .6),
+    (('after', 0.0), 1.0, .5, .5), (('after', 1.2), 1.4, .55, .5), (('end', 0.0), 1.45, .62, .5), (('end', 3.6), 1.45, .74, .5),
+    (('live', 0.0), 1.0, .5, .5), (('live', 1.4), 1.25, .78, .12), (('live', 5.0), 1.0, .5, .5),
+], [
+    (('over', 0.2), ('over', 1.8), 'Every step on <b>one canvas</b>.'),
+    (('pan', 0.3), ('pan', 3.4), 'It reads <b>live data</b>.'),
+    (('wait', 0.1), ('wait', 2.4), 'An <b>AI step</b> writes the note.'),
+    (('note', 0.4), ('note', 4.4), 'It stops for <b>your approval</b>.'),
+    (('done', 0.2), ('done', 3.4), 'Approved, then <b>posted</b>.'),
+    (('after', 0.5), ('after', 3.8), 'Only the <b>branch that applies</b> runs.'),
+    (('live', 2.4), ('live', 5.0), 'Deploy it and it <b>runs itself</b>.'),
+])
+
+# ---- The Reef: find an agent, add it, make a real deck with it, share your own and see a pasted key caught (16:10 recording) ---
+REEF = build_cfg('real-reef', (1474, 922), [
+    ('feed', 2.5, 11.3, 1.9),      # the feed: posts, a question with an accepted answer
+    ('find', 11.3, 18.9, 2.0),     # Projects, search "deck"
+    ('proj', 18.9, 27.2, 1.8),     # the project page: README, files, what it can use
+    ('needs', 27.2, 31.3, 1.5),    # what it needs and can do, and the automatic check
+    ('add', 31.3, 38.3, 1.5),      # Add to OpenLobs: the permissions list, Add to my agents
+    ('agents', 38.3, 43.0, 1.5),   # it is in the person's agents; Chat
+    ('type', 43.0, 57.7, 4.0),     # the request
+    ('work', 57.7, 68.3, 3.0),     # it works, the file is made
+    ('ans', 68.3, 80.0, 2.6),      # what it says
+    ('open', 89.3, 97.1, 1.6),     # the file card, Open
+    ('deck', 97.1, 111.0, 1.9),    # the deck beside the chat, slide by slide
+    ('back', 111.0, 121.5, 2.2),   # back to The Reef, Share a project
+    ('share', 121.5, 132.0, 2.2),  # the share form: the agent, its name, the README with a key pasted in
+    ('block', 132.0, 138.0, 1.2),  # the check says no, and why
+    ('fix', 138.0, 146.3, 1.7),    # the key taken out, shared
+], [
+    (0.0, 1.0, .5, .5), (('feed', 0.0), 1.12, .5, .45), (('feed', 3.0), 1.12, .5, .5), (('find', 0.0), 1.12, .5, .35), (('find', 2.0), 1.2, .42, .3),
+    (('proj', 0.0), 1.12, .5, .4), (('proj', 3.5), 1.15, .5, .6), (('needs', 0.0), 1.2, .55, .4), (('needs', 2.5), 1.2, .55, .5),
+    (('add', 0.0), 1.2, .5, .5), (('add', 2.0), 1.35, .5, .5), (('add', 4.4), 1.25, .9, .1), (('agents', 0.0), 1.1, .45, .4), (('agents', 2.0), 1.25, .3, .4),
+    (('type', 0.0), 1.2, .5, .5), (('type', 3.0), 1.35, .5, .62), (('work', 0.0), 1.2, .5, .5), (('work', 2.0), 1.25, .5, .45), (('ans', 0.0), 1.15, .55, .5), (('ans', 3.5), 1.15, .55, .6),
+    (('open', 0.0), 1.2, .4, .65), (('open', 3.0), 1.1, .6, .5), (('deck', 0.0), 1.35, .8, .3), (('deck', 6.5), 1.35, .8, .3),
+    (('back', 0.0), 1.0, .5, .5), (('back', 3.0), 1.15, .5, .4), (('share', 0.0), 1.3, .62, .5), (('share', 3.5), 1.35, .62, .62),
+    (('block', 0.0), 1.35, .62, .72), (('block', 4.0), 1.35, .62, .72), (('fix', 0.0), 1.25, .62, .6), (('fix', 3.5), 1.1, .55, .4),
+], [
+    (('feed', 0.3), ('feed', 3.4), 'People share <b>agents</b> that work.'),
+    (('needs', 0.2), ('needs', 2.6), 'See what it can use <b>first</b>.'),
+    (('add', 2.0), ('add', 4.4), 'One click to <b>add it</b>.'),
+    (('work', 0.4), ('work', 3.2), 'Ask for real work. It makes the <b>file</b>.'),
+    (('deck', 0.3), ('deck', 3.8), 'Open it beside the chat.'),
+    (('block', 0.5), ('block', 4.4), 'A pasted key is <b>caught</b> first.'),
+])
+
+SCENES_REAL = {'real_reef': REEF, 'real_automation': AUTOMATION, 'real_project': PROJECT, 'real_specialist': SPECIALIST, 'real_windows': WINDOWS}
+BY_SHORT = {'reef': 'real_reef', 'automation': 'real_automation', 'project': 'real_project', 'specialist': 'real_specialist', 'windows': 'real_windows'}
 
 if __name__ == '__main__':
     names = [BY_SHORT.get(n, n) for n in sys.argv[1:]] or list(SCENES_REAL)

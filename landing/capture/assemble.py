@@ -11,7 +11,9 @@ SC, MASTER, VID, TMP = f'{M}/scenes', f'{M}/master', f'{M}/video', '/tmp/claude-
 for d in (MASTER, VID, TMP): os.makedirs(d, exist_ok=True)
 # poster frames for the tutorials: the code editor with its captions, not the title card
 POSTER = {'tutorial-install': 16.7, 'tutorial-bridge': 5.0, 'tutorial-deploy': 5.2, 'tutorial-keys': 8.0,
-          'project-build': 15.6, 'specialist-work': 10.6, 'bridge-install': 8.4}
+          'project-build': 15.6, 'specialist-work': 10.6, 'bridge-install': 8.4, 'automation-run': 27.5, 'reef-tour': 43.0}
+# text-heavy recordings need a stronger squeeze to stay under the per-video size cap
+CRF = {'reef-tour': 30}
 def run(c):
     r = subprocess.run(c, capture_output=True, text=True)
     if r.returncode: print(r.stderr[-1500:]); sys.exit(1)
@@ -30,7 +32,7 @@ def assemble(name, scenes, music=True, groove_from=None):
     os.rename(tmp, f'{MASTER}/{name}.mp4')
     # web copy: 1280x720, small
     tmpw = f'{VID}/{name}.tmp.mp4'
-    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{MASTER}/{name}.mp4', '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', tmpw])
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{MASTER}/{name}.mp4', '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', str(CRF.get(name, 26)), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', tmpw])
     os.rename(tmpw, f'{VID}/{name}.mp4')
     run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(POSTER.get(name, min(total * .3, 12))), '-i', f'{MASTER}/{name}.mp4', '-frames:v', '1', '-vf', 'scale=1280:720', '-c:v', 'libwebp', '-quality', '82', f'{VID}/{name}.webp'])
     print(f'{name}: {total:.1f}s, master {os.path.getsize(f"{MASTER}/{name}.mp4")/1e6:.1f} MB, web {os.path.getsize(f"{VID}/{name}.mp4")/1e6:.1f} MB')
