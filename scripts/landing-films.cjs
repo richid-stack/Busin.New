@@ -12,16 +12,18 @@ const { chromium } = require('playwright-core')
 const { spawn, execFileSync } = require('child_process')
 const fs = require('fs')
 
-const PORT = 3100
+// FILM_LOCAL=1 runs the scenes against an app that is already running on :3000 (the capture rig, no model key, no network) only to check the clicks.
+const LOCAL = !!process.env.FILM_LOCAL
+const PORT = LOCAL ? 3000 : 3100
 const BASE = `http://127.0.0.1:${PORT}`
 const AUTH = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099'}`
 const OUT = process.env.FILMS_OUT || 'films'
 const TMP = process.env.RUNNER_TEMP ? `${process.env.RUNNER_TEMP}/film` : '/tmp/film'
 const W = 1440, H = 900, DPR = 1.25
-const ONLY = (process.env.FILM_SCENES || 'project,specialist').split(',')
+const ONLY = (process.env.FILM_SCENES || 'automation,reef').split(',')
 const MODELS = (process.env.LIVE_MODELS || 'google/gemini-3.8-flash,google/gemini-3.5-flash,google/gemini-3.1-flash-lite,groq/gpt-oss-120b,groq/gpt-oss-20b,groq/qwen3.8-27b').split(',')
 const KEYS = { google: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY' }
-const usable = MODELS.filter(m => process.env[KEYS[m.split('/')[0]]])
+const usable = LOCAL ? ['google/gemini-3.5-flash'] : MODELS.filter(m => process.env[KEYS[m.split('/')[0]]])
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true })
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -30,13 +32,15 @@ const notes = { scenes: {}, log: [] }
 const note = m => { notes.log.push(redact(m)); console.log(redact(m)) }
 const save = () => fs.writeFileSync(`${OUT}/notes.json`, JSON.stringify(notes, null, 1))
 
-const server = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
-  env: { ...process.env, GOOGLE_CLOUD_PROJECT: 'demo-openlobs', NODE_ENV: 'development', VITE_AUTH_EMULATOR_URL: AUTH, VITE_FIRESTORE_EMULATOR_HOST: process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080' },
+// The Reef moderator is a made-up account in the sign-in emulator; it is the only one allowed to press "Publish or update" on the official agents.
+const ADMIN_EMAIL = 'moderator@example.com'
+const server = LOCAL ? null : spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+  env: { ...process.env, GOOGLE_CLOUD_PROJECT: 'demo-openlobs', NODE_ENV: 'development', REEF_ADMINS: ADMIN_EMAIL, VITE_AUTH_EMULATOR_URL: AUTH, VITE_FIRESTORE_EMULATOR_HOST: process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080' },
   stdio: ['ignore', 'pipe', 'pipe'], detached: true
 })
 let serverLog = ''
-for (const s of [server.stdout, server.stderr]) s.on('data', d => { serverLog += d.toString(); if (serverLog.length > 300_000) serverLog = serverLog.slice(-150_000) })
-const stopServer = () => { try { process.kill(-server.pid) } catch {} }
+if (server) for (const s of [server.stdout, server.stderr]) s.on('data', d => { serverLog += d.toString(); if (serverLog.length > 300_000) serverLog = serverLog.slice(-150_000) })
+const stopServer = () => { if (server) try { process.kill(-server.pid) } catch {} }
 process.on('exit', stopServer)
 async function waitForApp() { for (let i = 0; i < 150; i++) { try { const r = await fetch(`${BASE}/api/health`); if (r.status < 500) return true } catch {} await sleep(1000) } return false }
 
@@ -46,6 +50,7 @@ const EMAIL = `ama-${Date.now()}@example.com`, PASSWORD = 'film-password-123'
 
 /** A tiny real request to see whether a model has room right now. */
 async function hasRoom(m) {
+  if (LOCAL) return true
   const created = await api('/api/chats', { method: 'POST', body: JSON.stringify({ input: 'ping' }) })
   const chat = await created.json()
   const res = await api(`/api/chats/${chat.id}`, { method: 'POST', headers: { Accept: 'text/event-stream' }, body: JSON.stringify({ model: m, messages: [{ id: 'u1', role: 'user', parts: [{ type: 'text', text: 'Reply with the single word: pong' }] }] }) })
@@ -89,7 +94,7 @@ const CURSOR = `
 
 class Film {
   constructor(name) { this.name = name; this.dir = `${TMP}/${name}`; this.frames = []; this.mx = 800; this.my = 450; this.marks = {} }
-  async open(browser, model) {
+  async open(browser, model, startPath = '/') {
     fs.rmSync(this.dir, { recursive: true, force: true }); fs.mkdirSync(this.dir, { recursive: true })
     this.ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, colorScheme: 'dark', reducedMotion: 'no-preference' })
     await this.ctx.addInitScript(CURSOR)
@@ -97,14 +102,18 @@ class Film {
     this.page = await this.ctx.newPage()
     this.page.on('pageerror', e => note(`page error: ${redact(e.message).slice(0, 200)}`))
     await this.page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 120_000 })
-    await sleep(6000)
+    await sleep(LOCAL ? 3000 : 6000)
     // Sign in before the camera rolls.
-    await this.page.getByRole('button', { name: /sign in|log in|get started/i }).first().click({ timeout: 30_000 })
-    await sleep(1500)
-    await this.page.getByPlaceholder('name@example.com').fill(EMAIL)
-    await this.page.getByPlaceholder('••••••••').fill(PASSWORD)
-    await this.page.getByRole('button', { name: /^sign in$/i }).last().click()
+    if (!LOCAL) {
+      await this.page.getByRole('button', { name: /sign in|log in|get started/i }).first().click({ timeout: 30_000 })
+      await sleep(1500)
+      await this.page.getByPlaceholder('name@example.com').fill(EMAIL)
+      await this.page.getByPlaceholder('••••••••').fill(PASSWORD)
+      await this.page.getByRole('button', { name: /^sign in$/i }).last().click()
+    }
     await this.page.getByText(/Good (morning|afternoon|evening)/).first().waitFor({ timeout: 60_000 }).catch(() => note('  (did not see the greeting)'))
+    // Open the page the scene starts on before the camera rolls (the signed-in state is kept by the browser).
+    if (startPath !== '/') { await this.page.goto(BASE + startPath, { waitUntil: 'domcontentloaded', timeout: 120_000 }); await sleep(LOCAL ? 6000 : 4000) }
     await this.page.mouse.move(this.mx, this.my)
     await sleep(1200)
     return this.page
@@ -140,6 +149,10 @@ class Film {
   async click(locator, ms = 650) { await this.over(locator, ms); await sleep(120); await this.page.mouse.down(); await sleep(70); await this.page.mouse.up(); await sleep(150) }
   async type(text, perChar = 34) { for (const ch of text) { await this.page.keyboard.type(ch); await sleep(perChar + Math.random() * 22) } }
   async wheel(total, steps = 18, gap = 40) { for (let i = 0; i < steps; i++) { await this.page.mouse.wheel(0, total / steps); await sleep(gap) } }
+  /** Zooms a canvas the way a person does: the wheel, with the pointer over the spot to zoom into. */
+  async zoomAt(x, y, total, steps = 14, gap = 45) { await this.glide(x, y, 600); for (let i = 0; i < steps; i++) { await this.page.mouse.wheel(0, total / steps); await sleep(gap) } }
+  /** Pans a canvas by dragging empty space. */
+  async drag(x1, y1, x2, y2, ms = 900) { await this.glide(x1, y1, 500); await this.page.mouse.down(); await this.glide(x2, y2, ms); await this.page.mouse.up(); await sleep(250) }
   async shot(name) { try { await this.page.screenshot({ path: `${OUT}/${this.name}-${name}.png` }) } catch {} }
   /** Waits until the page text has stopped changing for `quiet` seconds (the answer has finished streaming). */
   async settle(maxS = 300, quiet = 12) {
@@ -269,19 +282,264 @@ async function specialistScene(browser) {
   return false
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Automations: a workflow that reads real public data, has the model write the note, waits for the person's approval, then posts it.
+// ---------------------------------------------------------------------------------------------------------------------
+const { morningBrief, RATES_URL, FORECAST_URL } = require('./film-workflow.cjs')
+
+async function clearWorkflows() {
+  try { const list = await (await api('/api/workflows')).json(); for (const w of Array.isArray(list) ? list : []) await api(`/api/workflows/${w.id}`, { method: 'DELETE' }).catch(() => {}) } catch {}
+}
+/** The two public data services the workflow reads, and a test address it can post to, are asked once from this machine before filming. */
+async function preflightData() {
+  const report = {}; let ok = true
+  const ask = async (name, url, init, check) => {
+    try {
+      const r = await fetch(url, { ...init, signal: AbortSignal.timeout(20_000) }); const t = await r.text()
+      let good = r.status === 200; try { if (good && check) good = !!check(JSON.parse(t)) } catch { good = false }
+      report[name] = { status: r.status, good, sample: t.slice(0, 140) }; return good
+    } catch (e) { report[name] = { error: String(e.message).slice(0, 100) }; return false }
+  }
+  if (LOCAL) return { ok: true, echo: 'https://postman-echo.com/post', report: { local: true } }
+  ok = (await ask('rates', RATES_URL('USD'), {}, j => typeof j.rates?.GHS === 'number')) && ok
+  ok = (await ask('forecast', FORECAST_URL, {}, j => typeof j.daily?.precipitation_probability_max?.[0] === 'number')) && ok
+  let echo = null
+  for (const u of ['https://postman-echo.com/post', 'https://httpbin.org/post']) { if (await ask('echo ' + new URL(u).host, u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: 'check' })) { echo = u; break } }
+  note(`[automation] preflight: ${JSON.stringify(report)}`)
+  return { ok: ok && !!echo, echo: echo || 'https://postman-echo.com/post', report }
+}
+const waitText = async (page, re, secs) => { const t0 = Date.now(); while ((Date.now() - t0) / 1000 < secs) { if (re.test(await page.evaluate(() => document.body.innerText).catch(() => ''))) return true; await sleep(700) } return false }
+
+const canvasPoint = async (page, fx, fy) => { const b = await page.locator('.vue-flow').first().boundingBox(); return [b.x + b.width * fx, b.y + b.height * fy] }
+/** Drags the empty canvas until the step with this text sits at (fx, fy) of the canvas. */
+async function bringTo(f, page, text, fx, fy, ms = 1100) {
+  const b = await page.locator('.vue-flow').first().boundingBox()
+  const nb = await page.locator('.vue-flow__node').filter({ hasText: text }).first().boundingBox()
+  let dx = b.x + b.width * fx - (nb.x + nb.width / 2), dy = b.y + b.height * fy - (nb.y + nb.height / 2)
+  const lim = b.width * 0.8; dx = Math.max(-lim, Math.min(lim, dx))
+  const sx = dx > 0 ? b.x + b.width * 0.08 : b.x + b.width * 0.92, sy = b.y + b.height * 0.2
+  await f.drag(sx, sy, sx + dx, sy + dy, ms)
+}
+
+async function automationScene(browser) {
+  const pre = await preflightData(); notes.preflight = pre.report
+  if (!pre.ok) { note('[automation] a data service did not answer, nothing was filmed'); return false }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const m = await pickModel('google')
+    if (!m) { note('[automation] no Gemini model had room'); return false }
+    note(`[automation] attempt ${attempt + 1} with ${m}`)
+    await clearChats(); await clearWorkflows()
+    const def = morningBrief({ model: m, echoUrl: pre.echo, offline: LOCAL })
+    const made = await (await api('/api/workflows', { method: 'POST', body: JSON.stringify(def) })).json()
+    if (!made.id) { note('[automation] the workflow was not saved'); return false }
+    const f = new Film('automation'); const page = await f.open(browser, m, '/workflows')
+    await f.start(); await sleep(1500)
+    f.mark('start')
+    // The list, then the workflow.
+    await f.click(page.getByLabel(`Open ${def.title}`), 900); f.mark('opened')
+    await page.locator('.vue-flow__node').first().waitFor({ timeout: 40_000 }); await sleep(1600)
+    await f.shot('opened')
+    // Clear the node library out of the way, let the app lay the steps out, and fit the whole flow on screen.
+    await f.click(page.getByRole('button', { name: 'Toggle node library' }).first(), 700); await sleep(700)
+    await f.click(page.getByRole('button', { name: 'Tidy layout' }).first(), 700); await sleep(1500)
+    await f.click(page.locator('.vue-flow__controls-fitview').first(), 600); await sleep(1800)
+    f.mark('canvas'); await f.shot('canvas')
+    // Move in on the flow like a person would: zoom with the wheel, drag the canvas to bring a step to the middle.
+    await f.zoomAt(...(await canvasPoint(page, .3, .5)), -1100, 18); await sleep(800)
+    await bringTo(f, page, 'Every morning', .26, .5, 1000); await sleep(1500); f.mark('zoomed'); await f.shot('zoomed')
+    await bringTo(f, page, 'Pick out the numbers', .5, .5, 1700); await sleep(1100); f.mark('panned'); await f.shot('panned')
+    // Open one step to show what it is made of: the formulas that pick the numbers out of the data.
+    await f.click(page.locator('.vue-flow__node').filter({ hasText: 'Pick out the numbers' }).first(), 900); await sleep(2800); f.mark('numbers-config'); await f.shot('numbers-config')
+    await f.click(page.getByRole('button', { name: 'Close panel' }).first(), 600); await sleep(900)
+    await f.click(page.locator('.vue-flow__controls-fitview').first(), 600); await sleep(1700)
+    // Run it by hand: the test payload, then Run.
+    await f.click(page.getByRole('button', { name: 'Test Run' }).first(), 800); await sleep(1400)
+    f.mark('payload')
+    await f.click(page.getByRole('button', { name: /^Run$/ }).first(), 700); f.mark('run-started')
+    const paused = await waitText(page, /Waiting for your approval/i, 150)
+    f.mark('paused'); await f.shot('paused')
+    const text = await page.evaluate(() => document.body.innerText)
+    note(`[automation] paused=${paused} failed=${/Run failed/i.test(text)}`)
+    if (!paused || /Run failed/i.test(text)) { note(`[automation] ${m} did not reach the approval step, trying again`); await f.stop(false); continue }
+    await sleep(2200)
+    // Look through what each step did, then approve.
+    const log = page.locator('div.overflow-y-auto').filter({ hasText: 'Cedi rates' }).first()
+    try { await log.evaluate(async el => { const max = el.scrollHeight - el.clientHeight; const t0 = performance.now(); await new Promise(res => { const step = () => { const p = Math.min(1, (performance.now() - t0) / 5200); el.scrollTo(0, max * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2)); p < 1 ? requestAnimationFrame(step) : res() }; step() }) }); await sleep(900); await log.evaluate(el => el.scrollTo({ top: 0, behavior: 'smooth' })); await sleep(1400) } catch (e) { note(`[automation] log scroll: ${redact(e.message).slice(0, 100)}`) }
+    f.mark('looked')
+    await f.click(page.getByPlaceholder('Add a comment (optional)').first(), 700); await f.type('Looks right. Post it.', 40); await sleep(500)
+    await f.click(page.getByRole('button', { name: 'Approve' }).first(), 700); f.mark('approved')
+    const finished = await waitText(page, /Approved\. The workflow continued/i, 90)
+    await sleep(2500)
+    const after = await page.evaluate(() => document.body.innerText)
+    const completed = /Run completed/i.test(after)
+    note(`[automation] finished=${finished} completed=${completed}`)
+    await f.shot('done')
+    if (!finished || !completed) { note(`[automation] the run did not complete after approval, trying again`); await f.stop(false); continue }
+    // Scroll the finished log to the last step (the post and its answer).
+    try { await log.evaluate(el => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })); await sleep(2800); await f.shot('post-step') } catch {}
+    f.mark('post-seen')
+    await f.click(page.getByRole('button', { name: 'Close' }).first(), 700); await sleep(1200)
+    // Back on the canvas every step shows how it went: look along it, from the branch to the last step.
+    await f.zoomAt(...(await canvasPoint(page, .5, .5)), -1000, 18); await sleep(700)
+    await bringTo(f, page, 'Rain likely today?', .3, .5, 1200); await sleep(1500); f.mark('canvas-after'); await f.shot('canvas-after')
+    await bringTo(f, page, 'Post to the team', .62, .5, 2600); await sleep(1400); f.mark('canvas-end'); await f.shot('canvas-end')
+    await f.click(page.locator('.vue-flow__controls-fitview').first(), 600); await sleep(1200)
+    // Put it live on its schedule, then look at the history (once the notice has gone).
+    await f.click(page.getByRole('button', { name: 'Deploy' }).first(), 800); await sleep(2600); f.mark('deployed'); await f.shot('deployed')
+    await sleep(3200)
+    await f.click(page.getByRole('button', { name: 'History' }).first(), 700); await sleep(3200); f.mark('history'); await f.shot('history')
+    f.mark('end')
+    const dur = await f.stop()
+    notes.scenes.automation = { model: m, seconds: dur, marks: f.marks, attempt: attempt + 1, echo: pre.echo }
+    return true
+  }
+  return false
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The Reef: find an official agent, add it with its permissions shown, use it for real work, then share one back (and meet the safety scan).
+// ---------------------------------------------------------------------------------------------------------------------
+const DECK_PROMPT = "Make a 6-slide deck for Akosua's Bakery to show our bank, asking for a GH₵60,000 loan to buy a second oven. Facts to use: we opened a second shop in Labone in September, weekly orders grew from 120 to 190 since January, sugar bread is our best seller, and the oven would double what we can bake. Go straight to the file."
+const apiAs = (tok, p, init = {}) => fetch(`${BASE}${p}`, { ...init, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', Accept: 'application/json', ...(init.headers || {}) } })
+async function signUp(email, name) {
+  const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: PASSWORD, returnSecureToken: true, displayName: name }) })
+  return (await r.json()).idToken
+}
+/** The sample community. The 14 official agents are the real ones that ship with OpenLobs; the people, posts and the question are made up for this recording. */
+async function seedReef() {
+  if (LOCAL) return true
+  const out = { official: null, people: [] }
+  const mod = await signUp(ADMIN_EMAIL, 'Moderator')
+  const seeded = await apiAs(mod, '/api/reef/admin/seed', { method: 'POST', body: '{}' })
+  out.official = { status: seeded.status, sample: (await seeded.text()).slice(0, 200) }
+  if (seeded.status !== 200) { note(`[reef] the official agents were not published: ${JSON.stringify(out.official)}`); notes.reefSeed = out; return false }
+  const people = [
+    ['efua', 'Efua Tetteh', 'Bookkeeper. I keep small shops in Kumasi tidy.', 'Kumasi, Ghana'],
+    ['yaw_o', 'Yaw Owusu', 'Print shop owner. Always looking for a faster way to quote.', 'Takoradi, Ghana'],
+    ['kwesi', 'Kwesi Mensah', 'Freelance developer. I fork things and tune them.', 'Accra, Ghana']
+  ]
+  const tok = {}
+  for (const [h, n, bio, place] of people) {
+    tok[h] = await signUp(`${h}@example.com`, n)
+    const r = await apiAs(tok[h], '/api/reef/profile', { method: 'POST', body: JSON.stringify({ handle: h, name: n, bio, place }) })
+    out.people.push([h, r.status])
+  }
+  const me = await api('/api/reef/profile', { method: 'POST', body: JSON.stringify({ handle: 'ama', name: 'Ama Boateng', bio: 'I run a bakery in Osu, Accra.', place: 'Accra, Ghana' }) })
+  out.me = me.status
+  const stars = { efua: ['ghana-books-and-tax', 'research-analyst', 'deck-builder', 'writing-desk'], yaw_o: ['deck-builder', 'data-analyst', 'research-analyst'], kwesi: ['code-reviewer', 'writing-desk', 'research-analyst', 'deck-builder', 'data-analyst'] }
+  for (const [h, names] of Object.entries(stars)) for (const n of names) await apiAs(tok[h], `/api/reef/projects/openlobs/${n}/star`, { method: 'POST', body: '{}' })
+  const post = async (h, body) => (await (await apiAs(tok[h], '/api/reef/posts', { method: 'POST', body: JSON.stringify(body) })).json())
+  const ask = async (h, body) => (await (await apiAs(tok[h], '/api/reef/questions', { method: 'POST', body: JSON.stringify(body) })).json())
+  const p1 = await post('efua', { text: 'Added the Ghana books and tax agent to my shop assistant. It looks up the current VAT rule every time instead of guessing, which is exactly what I needed.', projectId: 'openlobs__ghana-books-and-tax' })
+  await post('kwesi', { text: 'Made a dispatch helper from the writing desk project. Changed the instructions to plain language for drivers. Forks are open if you want it.' })
+  const q = await ask('yaw_o', { title: 'How do I make a task wait for my OK before it sends an email?', text: 'I want the task to draft the email and stop. Where do I set that?', tags: ['tasks', 'approvals'] })
+  const a = await (await apiAs(tok.kwesi, `/api/reef/posts/${q.id}/replies`, { method: 'POST', body: JSON.stringify({ text: 'You do not need to set anything. Anything that sends, pays or deletes stops and asks first. Tick "Let it use a browser" only if the site has no connected app.' }) })).json()
+  await apiAs(tok.yaw_o, `/api/reef/posts/${a.id}/accept`, { method: 'POST', body: '{}' }).catch(() => {})
+  await post('yaw_o', { text: 'Tip: when you add an agent from the Reef, read what it needs first. Anything that reaches into an account starts switched off.' })
+  await apiAs(tok.kwesi, `/api/reef/posts/${p1.id}/like`, { method: 'POST', body: '{}' }); await apiAs(tok.yaw_o, `/api/reef/posts/${p1.id}/like`, { method: 'POST', body: '{}' })
+  await apiAs(tok.efua, `/api/reef/people/kwesi/follow`, { method: 'POST', body: '{}' })
+  notes.reefSeed = out
+  note(`[reef] seeded: ${JSON.stringify(out)}`)
+  return true
+}
+async function clearAgents() { try { const l = await (await api('/api/agents')).json(); for (const a of (Array.isArray(l) ? l : l.agents || [])) await api(`/api/agents/${a.id}`, { method: 'DELETE' }).catch(() => {}) } catch {} }
+const scrollSmooth = async (f, page, dy, steps = 24, gap = 40) => { const v = page.viewportSize(); await f.glide(v.width * 0.5, v.height * 0.55, 500); for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, dy / steps); await sleep(gap) } }
+
+async function reefScene(browser) {
+  if (!(await seedReef())) return false
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const m = await pickModel('google')
+    if (!m) { note('[reef] no Gemini model had room'); return false }
+    note(`[reef] attempt ${attempt + 1} with ${m}`)
+    await clearChats(); await clearAgents()
+    // A previous attempt may have shared a copy; take it down so the name is free again.
+    await api('/api/reef/projects/ama/bakery-deck-builder', { method: 'DELETE' }).catch(() => {})
+    const f = new Film('reef'); const page = await f.open(browser, m, '/reef')
+    await page.getByText(/The Reef|Trending|For you/i).first().waitFor({ timeout: 30_000 }).catch(() => {})
+    await f.start(); await sleep(2200)
+    f.mark('start'); await f.shot('home')
+    // The community, then the ready-made agents.
+    await scrollSmooth(f, page, 520, 26, 45); await sleep(1500); f.mark('feed-scrolled'); await f.shot('feed')
+    await scrollSmooth(f, page, -520, 18, 30); await sleep(500)
+    await f.click(page.getByRole('link', { name: 'Projects' }).first(), 800); await sleep(2200); f.mark('projects'); await f.shot('projects')
+    await f.click(page.getByLabel('Search projects'), 700); await f.type('deck', 120); await sleep(1800); f.mark('searched'); await f.shot('searched')
+    await f.click(page.getByRole('link', { name: /deck-builder/ }).first(), 800); await sleep(2600); f.mark('project'); await f.shot('project')
+    await scrollSmooth(f, page, 360, 18, 40); await sleep(1400); await scrollSmooth(f, page, -360, 14, 30); await sleep(400)
+    await f.click(page.getByRole('tab', { name: /^Needs/ }).first(), 800); await sleep(2800); f.mark('needs'); await f.shot('needs')
+    await f.click(page.getByRole('button', { name: 'Add to OpenLobs' }).first(), 800); await sleep(2600); f.mark('install-dialog'); await f.shot('install-dialog')
+    await f.click(page.getByRole('button', { name: 'Add to my agents' }).first(), 800); await sleep(1800); f.mark('added'); await f.shot('added')
+    await f.click(page.getByRole('button', { name: 'Open agents' }).first(), 700); await sleep(2400); f.mark('agents'); await f.shot('agents')
+    const card = page.locator('li').filter({ hasText: 'From The Reef' }).first()
+    await f.click(card.getByRole('button', { name: 'Chat' }), 800); await sleep(2200); f.mark('chat-with-agent'); await f.shot('chat-with-agent')
+    await f.click(page.locator('textarea').first(), 700)
+    await f.type(DECK_PROMPT, 22); await sleep(500); await page.keyboard.press('Enter'); f.mark('sent')
+    // The agent works for real: it may load a skill, then writes the deck file.
+    const t0 = Date.now(); let fileAt = null
+    while ((Date.now() - t0) / 1000 < (LOCAL ? 10 : 240) && fileAt == null) { await sleep(1500); if (/PowerPoint presentation/i.test(await page.evaluate(() => document.body.innerText).catch(() => ''))) fileAt = f.mark('deck-file') }
+    const done = await f.settle(300, 14); f.mark('answer-done')
+    const text = await page.evaluate(() => document.body.innerText)
+    note(`[reef] deck file=${fileAt != null} settled=${done}`)
+    await f.shot('deck-answer')
+    if (!LOCAL && (fileAt == null || /free allowance|rate limit|busy right now|reached its/i.test(text.slice(-1500)))) { note(`[reef] ${m} did not make a deck, trying again`); gone.add(m); await f.stop(false); continue }
+    await sleep(1500)
+    try {
+      await f.click(page.getByRole('button', { name: 'Open', exact: true }).last(), 800); await sleep(3500); f.mark('deck-open'); await f.shot('deck-open')
+      for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowRight'); await sleep(1400) }
+      f.mark('deck-flipped'); await f.shot('deck-flipped')
+    } catch (e) { note(`[reef] open deck: ${redact(e.message).slice(0, 140)}`) }
+    // Back to the Reef: share a copy of it.
+    await f.click(page.getByRole('link', { name: /Explore/ }).first(), 700).catch(() => {}); await sleep(900)
+    await f.click(page.getByRole('link', { name: /The Reef/ }).first(), 700).catch(() => {}); await sleep(2200); f.mark('back-in-reef'); await f.shot('back-in-reef')
+    await f.click(page.getByRole('link', { name: 'Projects' }).first(), 800); await sleep(1800)
+    await f.click(page.getByRole('button', { name: 'Share' }).first(), 800); await sleep(2200); f.mark('share-dialog'); await f.shot('share-dialog')
+    const name = page.getByPlaceholder('shop-assistant')
+    await f.click(name, 600); await page.keyboard.press('Control+A'); await f.type('bakery-deck-builder', 50); await sleep(400)
+    const readme = page.locator('textarea').nth(1)
+    await f.click(readme, 700); await page.keyboard.press('Control+End')
+    const bad = '\n\nAPI key: example-key-0123456789abcdef\n'
+    await f.type(bad, 45); await sleep(700)
+    await f.click(page.getByRole('button', { name: 'Share', exact: true }).last(), 800); await sleep(1800)
+    // The check refuses it, and says why: scroll the form down to the message.
+    await scrollSmooth(f, page, 900, 22, 45); await sleep(2200); f.mark('scan-blocked'); await f.shot('scan-blocked')
+    const blockedSeen = /This cannot be shared yet/i.test(await page.evaluate(() => document.body.innerText))
+    note(`[reef] the check refused the pasted key: ${blockedSeen}`)
+    await sleep(1200)
+    // Take the key out and share again.
+    await scrollSmooth(f, page, -900, 22, 25); await sleep(500)
+    await f.click(readme, 700); await page.keyboard.press('Control+End')
+    for (let i = 0; i < bad.length; i++) { await page.keyboard.press('Backspace'); await sleep(22) }
+    await sleep(900)
+    await f.click(page.getByRole('button', { name: 'Share', exact: true }).last(), 800)
+    await page.getByText(/Shared to The Reef|Published version/).first().waitFor({ timeout: 20_000 }).catch(() => {})
+    await sleep(3200); f.mark('shared'); await f.shot('shared')
+    f.mark('end')
+    const dur = await f.stop()
+    notes.scenes.reef = { model: m, seconds: dur, marks: f.marks, attempt: attempt + 1, scanBlocked: blockedSeen }
+    return true
+  }
+  return false
+}
+
 ;(async () => {
   let ok = false, browser
   try {
     if (!usable.length) throw new Error('No model key is set')
     if (!(await waitForApp())) throw new Error('The app did not start')
-    const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASSWORD, returnSecureToken: true, displayName: 'Ama' }) })
-    token = (await r.json()).idToken
+    if (LOCAL) token = 'ama'
+    else {
+      const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASSWORD, returnSecureToken: true, displayName: 'Ama' }) })
+      token = (await r.json()).idToken
+    }
     if (!token) throw new Error('The sign-in emulator gave no token')
-    for (const u of ['/src/pages/chat/%5Bid%5D.vue', '/src/pages/index.vue', '/src/pages/tasks/%5Bid%5D.vue', '/src/pages/agents/index.vue', '/src/pages/settings.vue']) { try { await fetch(`${BASE}${u}`) } catch {} }
-    browser = await chromium.launch()
+    for (const u of ['/src/pages/chat/%5Bid%5D.vue', '/src/pages/index.vue', '/src/pages/tasks/%5Bid%5D.vue', '/src/pages/agents/index.vue', '/src/pages/settings.vue', '/src/pages/workflows/index.vue', '/src/pages/workflows/%5Bid%5D.vue', '/src/pages/reef/index.vue', '/src/pages/reef/projects.vue', '/src/pages/reef/%5Bowner%5D/%5Brepo%5D.vue']) { try { await fetch(`${BASE}${u}`) } catch {} }
+    browser = await chromium.launch(process.env.FILM_CHROMIUM ? { executablePath: process.env.FILM_CHROMIUM } : {})
     const results = {}
     if (ONLY.includes('project')) results.project = await projectScene(browser)
     if (ONLY.includes('specialist')) results.specialist = await specialistScene(browser)
+    if (ONLY.includes('automation')) results.automation = await automationScene(browser)
+    if (ONLY.includes('reef')) results.reef = await reefScene(browser)
     notes.results = results
     ok = Object.values(results).every(Boolean)
   } catch (e) { note(`FAILED: ${redact(e.message)}`) } finally {
