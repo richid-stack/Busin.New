@@ -391,7 +391,17 @@ async function automationScene(browser) {
     f.mark('paused'); await f.shot('paused')
     const text = await page.evaluate(() => document.body.innerText)
     note(`[automation] paused=${paused} failed=${/Run failed/i.test(text)}`)
-    if (!paused || /Run failed/i.test(text)) { note(`[automation] ${m} did not reach the approval step, trying again`); await f.stop(false); continue }
+    if (!paused || /Run failed/i.test(text)) {
+      note(`[automation] ${m} did not reach the approval step, trying again`)
+      try {
+        const dlg = await page.locator('[role=dialog]').last().evaluate(el => { const sc = el.querySelector('.overflow-y-auto'); if (sc) sc.scrollTop = 1e6; return el.innerText }).catch(() => '')
+        const lines = redact(dlg).split('\n').map(l => l.trim()).filter(Boolean)
+        note(`[automation] test run lines about trouble: ${JSON.stringify(lines.filter(l => /error|fail|quota|limit|timed|invalid|not found|denied|rejected/i.test(l)).slice(0, 14))}`)
+        note(`[automation] test run, last lines: ${JSON.stringify(lines.slice(-30).join(' | ').slice(-1500))}`)
+        await page.screenshot({ path: `${OUT}/automation-run-failed-${attempt + 1}.png` })
+      } catch {}
+      gone.add(m); await f.stop(false); continue
+    }
     await sleep(2200)
     // Look through what each step did, then approve.
     const log = page.locator('div.overflow-y-auto').filter({ hasText: 'Cedi rates' }).first()

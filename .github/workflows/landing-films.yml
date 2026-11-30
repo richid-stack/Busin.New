@@ -31,7 +31,7 @@ jobs:
       PARALLEL_API_KEY: ${{ secrets.PARALLEL_API_KEY }}
       UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-      FILM_SCENES: ${{ github.event.inputs.scenes || 'automation,reef' }}
+      FILM_SCENES: ${{ github.event.inputs.scenes || 'automation' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
