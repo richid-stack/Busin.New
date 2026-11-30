@@ -117,16 +117,27 @@ class Film {
     await this.page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 120_000 })
     await sleep(LOCAL ? 3000 : 6000)
     // Sign in before the camera rolls.
-    if (!LOCAL) {
+    const signIn = async () => {
       await this.page.getByRole('button', { name: /sign in|log in|get started/i }).first().click({ timeout: 30_000 })
       await sleep(1500)
       await this.page.getByPlaceholder('name@example.com').fill(EMAIL)
       await this.page.getByPlaceholder('••••••••').fill(PASSWORD)
       await this.page.getByRole('button', { name: /^sign in$/i }).last().click()
     }
+    this.signIn = signIn
+    if (!LOCAL) await signIn()
     await this.page.getByText(/Good (morning|afternoon|evening)/).first().waitFor({ timeout: 60_000 }).catch(() => note('  (did not see the greeting)'))
     // Open the page the scene starts on before the camera rolls (the signed-in state is kept by the browser).
     if (startPath !== '/') { await this.page.goto(BASE + startPath, { waitUntil: 'domcontentloaded', timeout: 120_000 }); await sleep(LOCAL ? 6000 : 4000) }
+    // The browser sometimes comes back from a page change signed out (the dev server re-bundling reloads it): sign in again, off camera.
+    for (let k = 0; k < 2 && !LOCAL; k++) {
+      const out = /\bSign in\b/.test(await this.page.evaluate(() => document.body.innerText).catch(() => ''))
+      if (!out) break
+      note(`  (signed out after opening ${startPath}, signing in again)`)
+      await this.page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 120_000 }); await sleep(4000)
+      if (/\bSign in\b/.test(await this.page.evaluate(() => document.body.innerText).catch(() => ''))) { await signIn().catch(e => note(`  sign-in: ${String(e.message).slice(0, 80)}`)); await this.page.getByText(/Good (morning|afternoon|evening)/).first().waitFor({ timeout: 40_000 }).catch(() => {}) }
+      await this.page.goto(BASE + startPath, { waitUntil: 'domcontentloaded', timeout: 120_000 }); await sleep(5000)
+    }
     await this.page.mouse.move(this.mx, this.my)
     await sleep(1200)
     return this.page
@@ -443,7 +454,7 @@ async function automationScene(browser) {
     // Put it live on its schedule, then look at the history (once the notice has gone).
     await f.click(page.getByRole('button', { name: 'Deploy' }).first(), 800); await sleep(2600); f.mark('deployed'); await f.shot('deployed')
     await sleep(3200)
-    await f.click(page.getByRole('button', { name: 'History' }).first(), 700); await sleep(3200); f.mark('history'); await f.shot('history')
+    await f.click(page.getByRole('button', { name: 'History' }).first(), 700); await page.getByText('Execution history').first().waitFor({ timeout: 15_000 }).catch(() => {}); await sleep(1500); await page.getByText(/Test run|Run completed|success|Completed/i).first().waitFor({ timeout: 8_000 }).catch(() => {}); await sleep(2600); f.mark('history'); await f.shot('history')
     f.mark('end')
     const dur = await f.stop()
     notes.scenes.automation = { model: m, seconds: dur, marks: f.marks, attempt: attempt + 1, echo: pre.echo }
@@ -502,8 +513,9 @@ async function seedReef() {
 async function clearAgents() { try { const l = await (await api('/api/agents')).json(); for (const a of (Array.isArray(l) ? l : l.agents || [])) await api(`/api/agents/${a.id}`, { method: 'DELETE' }).catch(() => {}) } catch {} }
 const scrollSmooth = async (f, page, dy, steps = 24, gap = 40) => { const v = page.viewportSize(); await f.glide(v.width * 0.5, v.height * 0.55, 500); for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, dy / steps); await sleep(gap) } }
 
+let reefSeeded = false
 async function reefScene(browser) {
-  if (!(await seedReef())) return false
+  if (!reefSeeded) { if (!(await seedReef())) return false; reefSeeded = true }
   for (let attempt = 0; attempt < 3; attempt++) {
     const m = await pickModel('google')
     if (!m) { note('[reef] no Gemini model had room'); return false }
