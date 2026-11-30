@@ -456,7 +456,7 @@ async function automationScene(browser) {
 // ---------------------------------------------------------------------------------------------------------------------
 // The Reef: find an official agent, add it with its permissions shown, use it for real work, then share one back (and meet the safety scan).
 // ---------------------------------------------------------------------------------------------------------------------
-const DECK_PROMPT = "Make a 6-slide deck for Akosua's Bakery to show our bank, asking for a GH₵60,000 loan to buy a second oven. Facts to use, and nothing else: we opened a second shop in Labone in September; weekly orders grew from 120 to 190 since January; the average order is GH₵85; sugar bread is our best seller; the oven would double what we can bake; we can repay GH₵2,750 a month for 24 months. Make slide 4 a table comparing January with now (weekly orders, weekly sales, shops). Go straight to the file."
+const DECK_PROMPT = "Make a 6-slide deck for Akosua's Bakery to show our bank, asking for a GH₵60,000 loan to buy a second oven. Facts to use, and nothing else: we opened a second shop in Labone in September; weekly orders grew from 120 to 190 since January; the average order is GH₵85; sugar bread is our best seller; the oven would double what we can bake; we can repay GH₵2,750 a month for 24 months. Go straight to the file."
 const apiAs = (tok, p, init = {}) => fetch(`${BASE}${p}`, { ...init, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', Accept: 'application/json', ...(init.headers || {}) } })
 async function signUp(email, name) {
   const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: PASSWORD, returnSecureToken: true, displayName: name }) })
@@ -543,7 +543,7 @@ async function reefScene(browser) {
       const openBtn = page.getByRole('button', { name: 'Open', exact: true }).last()
       await openBtn.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'smooth' })); await sleep(1400)
       await f.click(openBtn, 800); await sleep(3500); f.mark('deck-open'); await f.shot('deck-open')
-      for (const n of [2, 3, 4, 5, 6]) { await f.click(page.getByRole('button', { name: new RegExp(`^Slide ${n}:`) }).first(), 600); await sleep(n === 4 ? 2600 : 1500); if (n === 4) await f.shot('deck-table') }
+      for (const n of [2, 3, 4, 5, 6]) { await f.click(page.getByRole('button', { name: new RegExp(`^Slide ${n}:`) }).first(), 600); await sleep(1700); if (n === 4) await f.shot('deck-slide-4') }
       f.mark('deck-flipped'); await f.shot('deck-flipped')
     } catch (e) { note(`[reef] open deck: ${redact(e.message).slice(0, 140)}`) }
     // Back to the Reef: share a copy of it.
