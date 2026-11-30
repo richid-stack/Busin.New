@@ -92,6 +92,19 @@ const CURSOR = `
   document.addEventListener('DOMContentLoaded', () => { try { mk() } catch (e) {} })
 })()`
 
+let current = null
+/** When something goes wrong on the runner nobody is watching: keep a picture, the address, the words on screen and what the API says. */
+async function diag(tag) {
+  const f = current; if (!f || !f.page) return
+  try {
+    await f.page.screenshot({ path: `${OUT}/${tag}-failed.png` })
+    const text = await f.page.evaluate(() => document.body.innerText).catch(() => '')
+    note(`[${tag}] url=${f.page.url()} text=${JSON.stringify(redact(text).slice(0, 900))}`)
+    const wl = await api('/api/workflows').then(async r => `${r.status} ${(await r.text()).slice(0, 400)}`).catch(e => String(e.message))
+    note(`[${tag}] GET /api/workflows -> ${redact(wl)}`)
+  } catch (e) { note(`[${tag}] diag failed: ${String(e.message).slice(0, 100)}`) }
+  await f.ctx?.close().catch(() => {})
+}
 class Film {
   constructor(name) { this.name = name; this.dir = `${TMP}/${name}`; this.frames = []; this.mx = 800; this.my = 450; this.marks = {} }
   async open(browser, model, startPath = '/') {
@@ -99,7 +112,7 @@ class Film {
     this.ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, colorScheme: 'dark', reducedMotion: 'no-preference' })
     await this.ctx.addInitScript(CURSOR)
     await this.ctx.addInitScript(m => { try { localStorage.setItem('model', m) } catch {} }, model)
-    this.page = await this.ctx.newPage()
+    this.page = await this.ctx.newPage(); current = this
     this.page.on('pageerror', e => note(`page error: ${redact(e.message).slice(0, 200)}`))
     await this.page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 120_000 })
     await sleep(LOCAL ? 3000 : 6000)
@@ -322,6 +335,21 @@ async function bringTo(f, page, text, fx, fy, ms = 1100) {
   await f.drag(sx, sy, sx + dx, sy + dy, ms)
 }
 
+/** The first time the browser asks for a page, the dev server may bundle new dependencies and reload it. Do that once, off camera. */
+async function prewarm(browser) {
+  const f = new Film('warm')
+  try {
+    const def = morningBrief({ model: 'google/gemini-3.5-flash', echoUrl: 'https://postman-echo.com/post', offline: true })
+    const made = await (await api('/api/workflows', { method: 'POST', body: JSON.stringify(def) })).json()
+    const page = await f.open(browser, 'google/gemini-3.5-flash', '/workflows')
+    for (const path of [`/workflows/${made.id}`, '/reef', '/reef/projects', '/reef/openlobs/deck-builder', '/agents', '/tasks', '/']) {
+      await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 120_000 }).catch(() => {}); await sleep(LOCAL ? 1500 : 6000)
+    }
+    note('[warm] pages visited once off camera')
+  } catch (e) { note(`[warm] ${redact(e.message).slice(0, 160)}`) }
+  await f.ctx?.close().catch(() => {})
+  await clearWorkflows().catch(() => {})
+}
 async function automationScene(browser) {
   const pre = await preflightData(); notes.preflight = pre.report
   if (!pre.ok) { note('[automation] a data service did not answer, nothing was filmed'); return false }
@@ -334,6 +362,8 @@ async function automationScene(browser) {
     const made = await (await api('/api/workflows', { method: 'POST', body: JSON.stringify(def) })).json()
     if (!made.id) { note('[automation] the workflow was not saved'); return false }
     const f = new Film('automation'); const page = await f.open(browser, m, '/workflows')
+    const seen = await page.getByLabel(`Open ${def.title}`).first().waitFor({ timeout: 25_000 }).then(() => true).catch(() => false)
+    if (!seen) { note('[automation] the list did not show the workflow yet, reloading it off camera'); await page.reload({ waitUntil: 'domcontentloaded' }); await sleep(6000) }
     await f.start(); await sleep(1500)
     f.mark('start')
     // The list, then the workflow.
@@ -536,10 +566,12 @@ async function reefScene(browser) {
     for (const u of ['/src/pages/chat/%5Bid%5D.vue', '/src/pages/index.vue', '/src/pages/tasks/%5Bid%5D.vue', '/src/pages/agents/index.vue', '/src/pages/settings.vue', '/src/pages/workflows/index.vue', '/src/pages/workflows/%5Bid%5D.vue', '/src/pages/reef/index.vue', '/src/pages/reef/projects.vue', '/src/pages/reef/%5Bowner%5D/%5Brepo%5D.vue']) { try { await fetch(`${BASE}${u}`) } catch {} }
     browser = await chromium.launch(process.env.FILM_CHROMIUM ? { executablePath: process.env.FILM_CHROMIUM } : {})
     const results = {}
+    if (!LOCAL) await prewarm(browser)
+    const tryScene = async (name, fn) => { for (let i = 0; i < 2; i++) { try { if (await fn(browser)) return true } catch (e) { note(`[${name}] stopped: ${redact(e.message).slice(0, 220)}`); await diag(name) } } return false }
     if (ONLY.includes('project')) results.project = await projectScene(browser)
     if (ONLY.includes('specialist')) results.specialist = await specialistScene(browser)
-    if (ONLY.includes('automation')) results.automation = await automationScene(browser)
-    if (ONLY.includes('reef')) results.reef = await reefScene(browser)
+    if (ONLY.includes('automation')) results.automation = await tryScene('automation', automationScene)
+    if (ONLY.includes('reef')) results.reef = await tryScene('reef', reefScene)
     notes.results = results
     ok = Object.values(results).every(Boolean)
   } catch (e) { note(`FAILED: ${redact(e.message)}`) } finally {
