@@ -1,0 +1,100 @@
+name: rea-headless-check
+
+# Throwaway: tries REA (Reverse Engineer Anything, rea-agents on npm) headless on GitHub's machines. It only reads things we
+# own: the OpenLobs build, a tiny C program written here, and a local copy of the landing page. Results go to the rea-results branch.
+on:
+  push:
+    branches: [ops/rea-headless-check]
+
+permissions:
+  contents: write
+
+jobs:
+  rea:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      NUXT_UI_PRO_LICENSE: ${{ secrets.NUXT_UI_PRO_LICENSE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: npm ci
+      - name: Build OpenLobs (a real app to take apart)
+        run: npx vite build
+      - name: Install REA from npm
+        run: |
+          mkdir -p /tmp/rea && cd /tmp/rea && npm init -y >/dev/null && npm install rea-agents 2>&1 | tail -3
+          echo "/tmp/rea/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install Ghidra (open source) from its GitHub release
+        run: |
+          set -e
+          url=$(curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.zip')))")
+          echo "Ghidra release: $url"
+          curl -fsSL -o /tmp/ghidra.zip "$url"
+          unzip -q /tmp/ghidra.zip -d /opt
+          echo "GHIDRA_INSTALL_DIR=$(ls -d /opt/ghidra_* | head -1)" >> "$GITHUB_ENV"
+      - name: A tiny program to analyse (our own code)
+        run: |
+          mkdir -p /tmp/sample && cat > /tmp/sample/gate.c <<'C'
+          #include <stdio.h>
+          #include <string.h>
+          static int check(const char *p) { return strcmp(p, "open-sesame") == 0; }
+          int main(int argc, char **argv) {
+            if (argc > 1 && check(argv[1])) { puts("access granted"); return 0; }
+            puts("access denied"); return 1;
+          }
+          C
+          gcc -O0 -g0 -o /tmp/sample/gate /tmp/sample/gate.c
+      - name: Run the checks
+        continue-on-error: true
+        run: |
+          mkdir -p rea-results && cd rea-results
+          run() { name="$1"; shift; echo "=== $name" | tee -a ../steps.txt; s=$(date +%s); ( "$@" ) > "$name.out" 2> "$name.err"; code=$?; echo "$name: exit $code in $(( $(date +%s)-s )) s" | tee -a ../steps.txt; }
+          run version rea --version
+          run doctor-all rea doctor --json
+          run doctor-ghidra rea doctor --provider ghidra --json
+          run providers rea providers --json
+          cat > /tmp/mcp-probe.cjs <<'JS'
+          const { spawn } = require('child_process')
+          const p = spawn('rea', ['mcp'], { stdio: ['pipe', 'pipe', 'pipe'] })
+          let buf = ''; const out = []
+          p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { out.push(JSON.parse(l)) } catch {} } })
+          const send = o => p.stdin.write(JSON.stringify(o) + '\n')
+          send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'probe', version: '0' } } })
+          setTimeout(() => { send({ jsonrpc: '2.0', method: 'notifications/initialized' }); send({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) }, 4000)
+          setTimeout(() => { const i = out.find(o => o.id === 1), l = out.find(o => o.id === 2); console.log(JSON.stringify({ server: i?.result?.serverInfo, tools: (l?.result?.tools || []).length })); p.kill(); process.exit(0) }, 15000)
+          JS
+          run mcp-handshake node /tmp/mcp-probe.cjs
+          run js-analysis rea analyze-javascript-application "$GITHUB_WORKSPACE/.output/public" --semantic-analysis structure-only --detail summary --evidence_output "$PWD/js-public.evidence.json" --format json
+          run exposure-client rea audit-release-exposure "$GITHUB_WORKSPACE/.output/public" --format json
+          run exposure-server rea audit-release-exposure "$GITHUB_WORKSPACE/.output/server" --format json
+          run native-analyze rea analyze /tmp/sample/gate --provider ghidra --json
+          run native-function-main rea function /tmp/sample/gate main --provider ghidra --json
+          run native-search rea search /tmp/sample/gate "denied" --provider ghidra --json
+          # a live page, watched through a headless browser
+          (cd .. && python3 -m http.server 8089 --bind 127.0.0.1 --directory .output/public >/dev/null 2>&1 &)
+          google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 --user-data-dir=/tmp/rea-profile http://127.0.0.1:8089/ >/dev/null 2>&1 &
+          sleep 8
+          run browser-targets rea list-browser-targets http://127.0.0.1:9222 --format json
+          TID=$(python3 -c "import json;d=json.load(open('browser-targets.out'));print(d['normalized_result']['targets'][0]['target_id'])" 2>/dev/null || true)
+          echo "target: $TID"
+          [ -n "$TID" ] && run web-page rea inspect-web-page http://127.0.0.1:9222 "$TID" --observation-ms 3000 --include-storage-keys --format json
+          [ -n "$TID" ] && run web-bundle rea analyze-web-bundle http://127.0.0.1:9222 "$TID" --format json
+          pkill -f remote-debugging-port || true
+      - name: Save the results to the rea-results branch
+        if: always()
+        run: |
+          rm -rf /tmp/res && mkdir /tmp/res && cp -r rea-results/. /tmp/res/ 2>/dev/null || true
+          cp steps.txt /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          for f in *.out; do [ -f "$f" ] && head -c 400000 "$f" > "$f.trim" && mv "$f.trim" "$f"; done
+          git init -q -b rea-results && git config user.name "rea-check" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "REA headless check, run ${{ github.run_id }}" || exit 0
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" rea-results
