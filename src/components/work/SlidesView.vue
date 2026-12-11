@@ -98,7 +98,7 @@ const title = (s: Slide) => s.title
         type="button"
         :aria-label="`Slide ${i + 1}: ${title(s)}`"
         :class="['aspect-video rounded-md bg-white shadow-sm text-[9px] text-neutral-500 text-left flex flex-col justify-end p-1.5 overflow-hidden leading-tight', i + 1 === at ? 'ring-2 ring-primary/60' : 'ring-1 ring-black/5 hover:ring-black/20']"
-        @click="go(i + 1)"
+        @click.stop="go(i + 1)"
       >
         <span class="text-neutral-400">{{ i + 1 }}</span><span class="line-clamp-2">{{ title(s) }}</span>
       </button>
