@@ -7,7 +7,7 @@ name: live-specialists-check
 on:
   # Also runs when this check itself changes, so it can be tried from a branch before it is merged. Remove the push trigger after merging.
   push:
-    branches: [phase9/learning-proposals]
+    branches: [phase9/learning-proposals, ops/full-stack-check]
     paths: ['.github/workflows/live-specialists-check.yml', 'scripts/live-specialists-check.mjs']
   workflow_dispatch:
     inputs:

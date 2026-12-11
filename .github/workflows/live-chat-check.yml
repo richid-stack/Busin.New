@@ -4,6 +4,8 @@ name: live-chat-check
 # changed, and a web page. Start it by hand from the Actions tab ("Run workflow"). It needs the repository secret
 # GEMINI_API_KEY (and, if you want Groq models tried too, GROQ_API_KEY). Sign-in uses Google's Firebase emulators, so no real accounts or data are touched.
 on:
+  push:
+    branches: [ops/full-stack-check]
   workflow_dispatch:
     inputs:
       models:

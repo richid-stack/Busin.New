@@ -4,6 +4,8 @@ name: live-github-runner
 # openlobs-runs and a fine-grained token for that one repo (Actions, Contents and Workflows: read and write), saved as
 # the repository secret OPENLOBS_RUNNER_TEST_TOKEN. Start it by hand from the Actions tab. It prints no token.
 on:
+  push:
+    branches: [ops/full-stack-check]
   workflow_dispatch:
 
 permissions:

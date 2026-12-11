@@ -3,6 +3,8 @@ name: keys-check
 # Calls each provider with its real key and reports what worked. Start it by hand from the Actions tab.
 # Keys are read from repository secrets and are never printed.
 on:
+  push:
+    branches: [ops/full-stack-check]
   workflow_dispatch:
 
 permissions:
