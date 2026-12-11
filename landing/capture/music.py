@@ -62,14 +62,16 @@ def reverb(x, secs=1.3, wet=.2):
 CH = [(110.0, [220.0, 261.63, 329.63]), (87.31, [174.61, 220.0, 261.63]), (130.81, [261.63, 329.63, 392.0]), (98.0, [196.0, 246.94, 293.66])]  # Am F C G
 ARP = [0, 1, 2, 1, 2, 1, 2, 1]
 def chord_at(t): return CH[int(t // (4 * BEAT)) % 4]
+GROOVE_FROM = float(sys.argv[4]) if len(sys.argv) > 4 else None   # set: no title intro, the groove runs from this second
 intro_end = CUTS[0] if CUTS else 3.0
-groove_in = intro_end; hats_in = intro_end + 7.5 if CUTS else 10.5; lift_in = CUTS[-3] if len(CUTS) >= 3 else DUR - 12; outro_in = CUTS[-1] if CUTS else DUR - 5
+groove_in = intro_end if GROOVE_FROM is None else GROOVE_FROM; hats_in = groove_in + 7.5 if CUTS else 10.5; lift_in = CUTS[-3] if len(CUTS) >= 3 else DUR - 12; outro_in = CUTS[-1] if CUTS else DUR - 5
 
 pads = np.zeros(N); plucks_l = np.zeros(N); plucks_r = np.zeros(N)
 # --- intro: thumps on each word, low rumble, riser
-for k in range(3): add(None, kick(.9), k * 1.0)
-for k in range(3): add(None, hat() * .6, k * 1.0 + .5)
-add(None, whoosh(intro_end, True) * .35, 0)
+if GROOVE_FROM is None:
+    for k in range(3): add(None, kick(.9), k * 1.0)
+    for k in range(3): add(None, hat() * .6, k * 1.0 + .5)
+    add(None, whoosh(intro_end, True) * .35, 0)
 # --- groove
 bt = groove_in
 while bt < outro_in - 1e-6:

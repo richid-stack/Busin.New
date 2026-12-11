@@ -25,3 +25,8 @@ python3 $A tutorial-install vs_install tag
 python3 $A tutorial-bridge vs_bridge computers tag
 python3 $A tutorial-keys tut_keys models tag
 python3 $A tutorial-deploy vs_deploy tag
+# the three real recordings (raw files from the landing-films and windows-films branches, see edit-real.py)
+python3 landing/capture/edit-real.py
+python3 $A --groove-from=0 project-build real_project tag
+python3 $A --groove-from=0 specialist-work real_specialist tag
+python3 $A --groove-from=0 bridge-install real_windows tag

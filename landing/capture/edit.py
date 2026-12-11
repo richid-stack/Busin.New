@@ -85,9 +85,11 @@ SCENES['reef_ad'] = dict(SCENES['reef'], segs=[(0.5, 4.2, 1.8), (5.5, 8.6, 1.8)]
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode: print(r.stderr[-1800:]); sys.exit(1)
+    if r.returncode: print('exit code', r.returncode, r.stderr[-1800:]); sys.exit(1)
 
 def build(name, cfg, total_override=None):
+    # a scene may bring its own card shape (cfg['card'] = (w, h)) for footage that is not 16:9; the pieces come from stage/card-<w>x<h>/
+    cw, ch = cfg.get('card', (CW, CH)); cx = (1920 - cw) // 2; sd = ST if 'card' not in cfg else f'{ST}/card-{cw}x{ch}'
     segs = cfg['segs']; D = timeline(segs)
     # land cuts on the half-second grid the music uses: stretch or trim the last segment
     target = max(0.5, round(D * 2) / 2)
@@ -96,7 +98,7 @@ def build(name, cfg, total_override=None):
     capdir = f'{TMP}/caps'
     parts, labels = [], []
     for i, (a, b, sp) in enumerate(segs):
-        parts.append(f"[0:v]trim=start={a}:end={b},setpts=(PTS-STARTPTS)/{sp},fps={FPS}[s{i}]"); labels.append(f"[s{i}]")
+        parts.append(f"[{i}:v]setpts=(PTS-STARTPTS)/{sp},fps={FPS}[s{i}]"); labels.append(f"[s{i}]")
     g = ';'.join(parts) + f";{''.join(labels)}concat=n={len(segs)}:v=1:a=0[tl]"
     last = 'tl'
     if cfg.get('box'):
@@ -104,31 +106,35 @@ def build(name, cfg, total_override=None):
         g += f";[{last}]drawbox=x={x}:y={y}:w={w}:h={h}:color=0x0099ff@0.95:t=6:enable='between(t,{t0},{min(t1, D)})'[bx]"; last = 'bx'
     Z = smooth(cfg['zoom'], lambda k: k[1]).replace('T', '(on/30)')
     FX = smooth(cfg['zoom'], lambda k: k[2]).replace('T', '(on/30)'); FY = smooth(cfg['zoom'], lambda k: k[3]).replace('T', '(on/30)')
-    g += (f";[{last}]zoompan=z='{Z}':x='max(0,min(iw-iw/zoom,({FX})*iw-iw/zoom/2))':y='max(0,min(ih-ih/zoom,({FY})*ih-ih/zoom/2))'"
-          f":d=1:s={CW}x{CH}:fps={FPS},format=yuva420p[cardv]")
-    g += f";[cardv][2:v]alphamerge[card]"
-    slide = f"{CX}+pow(1-min(t/0.5,1),5)*1900-pow(max(0,(t-({D}-0.42))/0.42),3)*2000"
-    g += f";[1:v]format=yuv420p[bg]"
-    g += f";[bg][3:v]overlay=x='({slide})-160':y={CY}-160:eval=frame:format=auto[b1]"
+    pre = 'scale=iw*2:ih*2:flags=bicubic,' if cfg.get('prescale') else ''   # enlarging first keeps slow zooms from stepping
+    g += (f";[{last}]{pre}zoompan=z='{Z}':x='max(0,min(iw-iw/zoom,({FX})*iw-iw/zoom/2))':y='max(0,min(ih-ih/zoom,({FY})*ih-ih/zoom/2))'"
+          f":d=1:s={cw}x{ch}:fps={FPS},format=yuva420p[cardv]")
+    N = len(segs)
+    g += f";[cardv][{N+1}:v]alphamerge[card]"
+    slide = f"{cx}+pow(1-min(t/0.5,1),5)*1900-pow(max(0,(t-({D}-0.42))/0.42),3)*2000"
+    g += f";[{N}:v]format=yuv420p[bg]"
+    g += f";[bg][{N+2}:v]overlay=x='({slide})-160':y={CY}-160:eval=frame:format=auto[b1]"
     g += f";[b1][card]overlay=x='{slide}':y={CY}:eval=frame:format=auto[b2]"
-    g += f";[b2][4:v]overlay=x='{slide}':y={CY}:eval=frame:format=auto[b3]"
+    g += f";[b2][{N+3}:v]overlay=x='{slide}':y={CY}:eval=frame:format=auto[b3]"
     cur = 'b3'
     for i, (t0, t1, txt) in enumerate(cfg['caps']):
         t1 = D - 0.35 if t1 is None else t1
-        idx = 5 + i
+        idx = N + 4 + i
         g += (f";[{idx}:v]format=rgba,fade=t=in:st={t0}:d=0.28:alpha=1,fade=t=out:st={t1-0.25}:d=0.25:alpha=1[c{i}]"
-              f";[{cur}][c{i}]overlay=x={CX}-6:y='968+(1-(1-pow(1-min(max(t-{t0},0)/0.38,1),3)))*34':enable='between(t,{t0},{t1})':eval=frame:format=auto[b4{i}]")
+              f";[{cur}][c{i}]overlay=x={cx}-6:y='968+(1-(1-pow(1-min(max(t-{t0},0)/0.38,1),3)))*34':enable='between(t,{t0},{t1})':eval=frame:format=auto[b4{i}]")
         cur = f'b4{i}'
     # Whip-pan smear: the picture is smeared sideways only while the card is moving fast.
     smear = [(0, .1, 130), (.1, .18, 64), (.18, .28, 24), (D - .22, D - .12, 40), (D - .12, D + 1, 150)]
     for k, (a, b, px) in enumerate(smear):
         g += f";[{cur}]avgblur=sizeX={px}:sizeY=1:enable='between(t,{a:.3f},{b:.3f})'[sm{k}]"; cur = f'sm{k}'
     g += f";[{cur}]format=yuv420p[out]"
-    inputs = ['-i', f'{RAW}/{cfg["src"]}.mp4',
-              '-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{ST}/bg.png',
-              '-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{ST}/mask.png',
-              '-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{ST}/shadow.png',
-              '-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{ST}/ring.png']
+    # each piece of the footage is its own input, so ffmpeg never has to hold the frames of the pieces it is not yet using
+    inputs = []
+    for a, b, sp in segs: inputs += ['-ss', f'{a}', '-t', f'{b - a}', '-i', f'{RAW}/{cfg["src"]}.mp4']
+    inputs += ['-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{ST}/bg.png',
+              '-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{sd}/mask.png',
+              '-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{sd}/shadow.png',
+              '-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{sd}/ring.png']
     for i, (t0, t1, txt) in enumerate(cfg['caps']):
         inputs += ['-loop', '1', '-framerate', str(FPS), '-t', str(D), '-i', f'{capdir}/{name}_{i}.png']
     tmp = f'{OUT}/{name}.tmp.mp4'
