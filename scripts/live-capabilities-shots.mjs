@@ -423,8 +423,7 @@ try {
       await shot('chatui-7-home-ghost')
 
       // Settings > Appearance
-      await page.goto(`${BASE}/settings`, { waitUntil: 'domcontentloaded' }); await sleep(5000)
-      await page.getByRole('heading', { name: 'Appearance' }).scrollIntoViewIfNeeded().catch(() => {})
+      await page.goto(`${BASE}/settings?s=appearance`, { waitUntil: 'domcontentloaded' }); await sleep(5000)
       await page.getByRole('button', { name: 'Violet' }).click({ timeout: 6000 }); await page.getByRole('button', { name: 'Large' }).click(); await page.getByRole('button', { name: 'Narrow' }).click(); await page.getByRole('button', { name: 'Reduced' }).click(); await sleep(500)
       const attrs = await page.evaluate(() => ['data-accent', 'data-text', 'data-width', 'data-motion'].map(a => document.documentElement.getAttribute(a)).join(','))
       check(attrs === 'violet,large,narrow,reduced', `[chatui] Appearance sets the page (${attrs})`)
@@ -444,6 +443,208 @@ try {
       for (const c of [loose.body.id, inWs.body.id]) await api(`/api/chats/${c}`, { method: 'DELETE' }).catch(() => {})
       for (const w of [wsA.id, wsB.id]) await api(`/api/workspaces/${w}`, { method: 'DELETE' }).catch(() => {})
     } catch (e) { check(false, `[chatui] ${redact(e.message).slice(0, 220)}`) }
+  }
+
+
+  // Settings: the section list, Defaults, Approvals and safety, Powers, Data controls. Runs last because it deletes every chat of the test user.
+  if (ONLY.includes('settings')) {
+    const J = async (r) => r.json().catch(() => ({}))
+    const nav = (label) => page.locator('nav[aria-label="Settings sections"] button', { hasText: label })
+    try {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.goto(`${BASE}/settings`, { waitUntil: 'domcontentloaded' }); await sleep(5000)
+      const labels = (await page.locator('nav[aria-label="Settings sections"] button').allInnerTexts()).map(t => t.trim())
+      note(`settings sections: ${labels.join(' | ')}`)
+      check(['Account', 'Plan and usage', 'Appearance', 'Defaults', 'Voice', 'Notifications', 'Approvals and safety', 'Powers', 'Data controls'].every(l => labels.includes(l)), '[settings] the section list has all nine sections')
+      check(await page.getByRole('heading', { name: 'Account', level: 2 }).count() === 1, '[settings] Account is the section that opens first')
+      await shot('settings-1-account')
+      await nav('Powers').click(); await sleep(600)
+      check(page.url().includes('s=powers') && await page.getByRole('heading', { name: 'Powers', level: 2 }).count() === 1, `[settings] choosing a section opens it and puts it in the address (${page.url().split('/').pop()})`)
+      await page.goto(`${BASE}/settings?s=data`, { waitUntil: 'domcontentloaded' }); await sleep(4000)
+      check(await page.getByRole('heading', { name: 'Data controls', level: 2 }).count() === 1, '[settings] an address with ?s= opens that section')
+      await page.goto(`${BASE}/settings?s=nonsense`, { waitUntil: 'domcontentloaded' }); await sleep(3000)
+      check(await page.getByRole('heading', { name: 'Account', level: 2 }).count() === 1, '[settings] an unknown section falls back to Account')
+
+      // Defaults
+      await page.goto(`${BASE}/settings?s=defaults`, { waitUntil: 'domcontentloaded' }); await sleep(4000)
+      await shot('settings-2-defaults')
+      await page.getByRole('button', { name: 'Ctrl + Enter sends' }).click(); await page.getByRole('button', { name: '14:05' }).click(); await sleep(300)
+      const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('openlobs.preferences') || '{}'))
+      check(stored.enterSends === 'mod' && stored.timeStyle === 'exact', `[settings] Defaults are kept on this device (${JSON.stringify(stored)})`)
+      await page.getByRole('button', { name: 'Always this one' }).click(); await sleep(500)
+      check(await page.getByRole('combobox', { name: 'Model for new chats' }).count() === 1, '[settings] "Always this one" shows a model picker')
+      await shot('settings-3-defaults-fixed-model')
+      await page.getByRole('button', { name: 'Last used' }).click(); await sleep(300)
+      check((await page.evaluate(() => JSON.parse(localStorage.getItem('openlobs.preferences') || '{}'))).newChatModel === '', '[settings] "Last used" clears the fixed model')
+      // Enter now adds a line; Ctrl+Enter sends
+      await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' }); await sleep(5000)
+      const box = page.locator('textarea').first()
+      await box.click(); await box.fill('first line'); await page.keyboard.press('Enter'); await page.keyboard.type('second line'); await sleep(300)
+      check(page.url().replace(/\/$/, '') === BASE.replace(/\/$/, '') && (await box.inputValue()).includes('\n'), '[settings] with Ctrl + Enter selected, Enter adds a new line instead of sending')
+      await page.keyboard.press('Control+Enter'); await sleep(5000)
+      check(/\/chat\//.test(page.url()), `[settings] Ctrl + Enter sends (${page.url().split('/').slice(-2).join('/')})`)
+      await page.evaluate(() => localStorage.removeItem('openlobs.preferences'))
+
+      // Approvals and safety
+      await page.goto(`${BASE}/settings?s=approvals`, { waitUntil: 'domcontentloaded' }); await sleep(4000)
+      check(await page.getByRole('heading', { name: 'Always asks first', level: 3 }).count() === 1 && await page.getByText('Always', { exact: true }).count() >= 4, '[settings] Approvals lists what it always asks first, with mono chips')
+      check(await page.getByRole('switch').count() === 0, '[settings] nothing on Approvals pretends to be a switch')
+      await shot('settings-4-approvals')
+      await page.getByRole('button', { name: /Tell me when it is waiting/ }).click(); await sleep(600)
+      check(page.url().includes('s=notifications'), '[settings] "Tell me when it is waiting" goes to Notifications')
+
+      // Powers
+      const p0 = await J(await api('/api/account/powers'))
+      check(Object.values(p0.powers || {}).length === 6 && Object.values(p0.powers).every(v => v === true), `[settings] every power starts on (${JSON.stringify(p0.powers)})`)
+      check((await api('/api/account/powers', { method: 'PUT', body: JSON.stringify({ nonsense: true }) })).status === 400, '[settings] an unknown power is refused')
+      check((await api('/api/account/powers', { method: 'PUT', body: JSON.stringify({ web: 'no' }) })).status === 400, '[settings] a non-boolean value is refused')
+      await page.goto(`${BASE}/settings?s=powers`, { waitUntil: 'domcontentloaded' }); await sleep(5000)
+      await shot('settings-5-powers')
+      const cloud = page.getByRole('switch', { name: 'Run programs in the cloud' })
+      check(await cloud.count() === 1 && await cloud.getAttribute('aria-checked') === 'true', '[settings] Powers shows the cloud switch on')
+      await cloud.click(); await sleep(1500)
+      let p1 = await J(await api('/api/account/powers'))
+      check(p1.powers?.cloud === false && p1.powers?.web === true, `[settings] switching one off saves only that one (${JSON.stringify(p1.powers)})`)
+      await page.reload({ waitUntil: 'domcontentloaded' }); await sleep(5000)
+      check(await page.getByRole('switch', { name: 'Run programs in the cloud' }).getAttribute('aria-checked') === 'false', '[settings] the switch is still off after a reload')
+      await shot('settings-6-powers-off')
+      await page.getByRole('switch', { name: 'Run programs in the cloud' }).click(); await sleep(1500)
+      p1 = await J(await api('/api/account/powers'))
+      check(p1.powers?.cloud === true, '[settings] switching it back on works')
+      check(await page.getByRole('switch', { name: 'Remember things about you' }).count() === 1, '[settings] the memory switch is on the Powers page')
+
+      // Phone: the section list is one row you swipe, and the open section stays in view
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto(`${BASE}/settings?s=powers`, { waitUntil: 'domcontentloaded' }); await sleep(5000)
+      const strip = await page.evaluate(() => { const n = document.querySelector('nav[aria-label="Settings sections"]'); const a = n?.querySelector('[aria-current="page"]'); const r = a?.getBoundingClientRect(); return { scrolls: n ? n.scrollWidth > n.clientWidth : false, inView: !!r && r.left >= 0 && r.right <= window.innerWidth + 1 } })
+      check(strip.scrolls && strip.inView, `[settings] on a phone the list scrolls sideways and the open section is in view (${JSON.stringify(strip)})`)
+      await shot('settings-7-phone-powers')
+      await page.setViewportSize({ width: 1280, height: 800 })
+
+      // Data controls
+      const keep = await J(await api('/api/chats', { method: 'POST', body: JSON.stringify({ input: 'A chat to delete' }) }))
+      const ws = await J(await api('/api/workspaces', { method: 'POST', body: JSON.stringify({ name: 'Settings test shop' }) }))
+      const inWs = await J(await api('/api/chats', { method: 'POST', body: JSON.stringify({ input: 'A chat inside a workspace', workspaceId: ws.id }) }))
+      await api('/api/memory', { method: 'POST', body: JSON.stringify({ text: 'Prefers WhatsApp for reminders' }) })
+      await page.goto(`${BASE}/settings?s=data`, { waitUntil: 'domcontentloaded' }); await sleep(5000)
+      await shot('settings-8-data')
+      await page.getByRole('button', { name: 'Clear', exact: true }).click(); await sleep(700)
+      check(await page.getByText('Clear your memory?').count() === 1, '[settings] Clear memory asks first')
+      await shot('settings-9-confirm')
+      await page.getByRole('button', { name: 'Cancel' }).click(); await sleep(500)
+      check(((await J(await api('/api/memory'))).items || []).length >= 1, '[settings] Cancel leaves memory alone')
+      await page.getByRole('button', { name: 'Clear', exact: true }).click(); await sleep(500)
+      await page.getByRole('button', { name: 'Clear memory', exact: true }).click(); await sleep(2000)
+      check(((await J(await api('/api/memory'))).items || []).length === 0, '[settings] confirming clears memory')
+      await page.getByRole('button', { name: 'Delete chats' }).click(); await sleep(700)
+      check(await page.getByText('Delete all your chats?').count() === 1, '[settings] Delete all chats asks first')
+      await page.getByRole('button', { name: 'Cancel' }).click(); await sleep(500)
+      check((await J(await api('/api/chats'))).some(c => c.id === keep.id), '[settings] Cancel leaves the chats alone')
+      await page.getByRole('button', { name: 'Delete chats' }).click(); await sleep(500)
+      await page.getByRole('button', { name: 'Delete all chats', exact: true }).click(); await sleep(3500)
+      const left = await J(await api('/api/chats'))
+      check(Array.isArray(left) && left.length === 0, `[settings] confirming deletes every chat (${Array.isArray(left) ? left.length : 'bad'} left)`)
+      check((await api(`/api/chats/${inWs.id}`)).status === 404, '[settings] a chat inside a workspace was deleted too')
+      check((await api(`/api/workspaces/${ws.id}`)).status === 200, '[settings] the workspace itself stays')
+      await shot('settings-10-after-delete')
+      await api(`/api/workspaces/${ws.id}`, { method: 'DELETE' }).catch(() => {})
+    } catch (e) { check(false, `[settings] ${redact(e.message).slice(0, 220)}`) }
+  }
+
+
+  // Workspace Notes and Powers: the screens, then a real chat that saves a note, undo, and a second chat that reads it back.
+  if (ONLY.includes('wsnotes')) {
+    const J = async (r) => r.json().catch(() => ({}))
+    try {
+      const ws = await J(await api('/api/workspaces', { method: 'POST', body: JSON.stringify({ name: 'Kofi logo', instructions: 'Friendly, plain English. Prices in cedis.' }) }))
+      check(!!ws.id && ws.powers?.notes === true && ws.whereWeAre === null, `[wsnotes] a new workspace has every power on and no summary (${JSON.stringify(ws.powers)})`)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(`${BASE}/workspaces/${ws.id}`, { waitUntil: 'domcontentloaded' }); await sleep(6000)
+      await page.reload({ waitUntil: 'domcontentloaded' }); await sleep(6000)
+      const tabNames = (await page.getByRole('tab').allInnerTexts()).map(t => t.trim())
+      check(tabNames.join('|') === 'Chats|Notes', `[wsnotes] the tabs are plain words with no counts (${tabNames.join('|')})`)
+      await shot('wsnotes-1-chats-tab')
+
+      // Powers row
+      const powersBtn = page.getByRole('button', { name: /^Powers/ })
+      check(/6 of 6 on/i.test(await powersBtn.innerText()), `[wsnotes] Powers starts at 6 of 6 on (${(await powersBtn.innerText()).replace(/\s+/g, ' ')})`)
+      await powersBtn.click(); await sleep(700)
+      await shot('wsnotes-2-powers-open')
+      await page.getByRole('switch', { name: 'Run programs in the cloud' }).click(); await sleep(1500)
+      let d = await J(await api(`/api/workspaces/${ws.id}`))
+      check(d.workspace?.powers?.cloud === false && d.workspace?.powers?.web === true, `[wsnotes] switching one off saves only that one (${JSON.stringify(d.workspace?.powers)})`)
+      check(/5 of 6 on/i.test(await powersBtn.innerText()), '[wsnotes] the count follows')
+      await page.reload({ waitUntil: 'domcontentloaded' }); await sleep(6000)
+      check(/5 of 6 on/i.test(await page.getByRole('button', { name: /^Powers/ }).innerText()), '[wsnotes] it is still off after a reload')
+      await page.getByRole('button', { name: /^Powers/ }).click(); await sleep(600)
+      await page.getByRole('switch', { name: 'Run programs in the cloud' }).click(); await sleep(1500)
+      d = await J(await api(`/api/workspaces/${ws.id}`))
+      check(d.workspace?.powers?.cloud === true, '[wsnotes] switching it back on works')
+
+      // A power off in Settings shows as locked in the workspace
+      check((await api('/api/account/powers', { method: 'PUT', body: JSON.stringify({ web: false }) })).status === 200, '[wsnotes] switched web off in Settings')
+      await page.reload({ waitUntil: 'domcontentloaded' }); await sleep(6000)
+      await page.getByRole('button', { name: /^Powers/ }).click(); await sleep(700)
+      const web = page.getByRole('switch', { name: 'Search and read the web' })
+      check(await web.isDisabled() && await web.getAttribute('aria-checked') === 'false' && await page.getByText('Off in Settings').count() >= 1, '[wsnotes] a power off in Settings is locked off in the workspace')
+      await shot('wsnotes-3-locked-by-settings')
+      await api('/api/account/powers', { method: 'PUT', body: JSON.stringify({ web: true }) })
+
+      // Notes tab
+      await page.goto(`${BASE}/workspaces/${ws.id}?tab=notes`, { waitUntil: 'domcontentloaded' }); await sleep(6000)
+      check(await page.getByRole('tab', { name: 'Notes' }).getAttribute('aria-selected') === 'true', '[wsnotes] ?tab=notes opens the Notes tab')
+      check(await page.getByText('Not written yet').count() === 1 && await page.getByText('Nothing saved yet').count() === 1, '[wsnotes] empty notes say so')
+      await shot('wsnotes-4-notes-empty')
+      await page.getByRole('button', { name: 'Write', exact: true }).click(); await sleep(700)
+      await page.locator('textarea[aria-label="Where we are"]').fill('Logo direction is chosen. Next: export the files.')
+      await page.getByRole('button', { name: 'Save', exact: true }).click(); await sleep(1500)
+      d = await J(await api(`/api/workspaces/${ws.id}/notes`))
+      check(d.whereWeAre?.text === 'Logo direction is chosen. Next: export the files.' && d.whereWeAre?.by === 'you', `[wsnotes] the summary is saved as the person's (${JSON.stringify(d.whereWeAre)})`)
+      await page.getByLabel('Write a note').fill('Invoices go out on the 25th. Kofi pays by MoMo.')
+      await page.keyboard.press('Enter'); await sleep(1500)
+      d = await J(await api(`/api/workspaces/${ws.id}/notes`))
+      check(d.notes.length === 1 && d.notes[0].by === 'you', '[wsnotes] a typed note is saved')
+      check(await page.getByText('Invoices go out on the 25th').count() === 1 && await page.getByText('You', { exact: true }).count() >= 1, '[wsnotes] it shows in the list with a YOU chip')
+      await shot('wsnotes-5-notes-filled')
+      await page.getByRole('button', { name: 'Delete note' }).first().click(); await sleep(1500)
+      check((await J(await api(`/api/workspaces/${ws.id}/notes`))).notes.length === 0, '[wsnotes] a note can be deleted')
+
+      // Notes off in the workspace: the page says so
+      await api(`/api/workspaces/${ws.id}`, { method: 'PATCH', body: JSON.stringify({ powers: { notes: false } }) })
+      await page.reload({ waitUntil: 'domcontentloaded' }); await sleep(6000)
+      check(await page.getByText(/Notes are off for this workspace/).count() === 1, '[wsnotes] with notes off the page says the assistant is not reading or saving them')
+      await shot('wsnotes-6-notes-off')
+      await api(`/api/workspaces/${ws.id}`, { method: 'PATCH', body: JSON.stringify({ powers: { notes: true } }) })
+      await J(await api(`/api/workspaces/${ws.id}/where-we-are`, { method: 'PUT', body: JSON.stringify({ text: '' }) }))
+
+      // Phone
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto(`${BASE}/workspaces/${ws.id}?tab=notes`, { waitUntil: 'domcontentloaded' }); await sleep(6000)
+      check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '[wsnotes] on a phone the Notes tab does not widen the page')
+      await shot('wsnotes-7-phone-notes')
+      await page.setViewportSize({ width: 1440, height: 900 })
+
+      // A real chat that saves a note, then Undo, then a second chat that reads it
+      await scenario('wsnotes', 'Kofi just called. He picked option 2, the warm yellow mark, and wants no red anywhere. Please keep that in this workspace\'s notes, and tell me in one sentence when it is saved.', async (text) => {
+        check(/Saved to notes|Already in notes/i.test(text), '[wsnotes] the trace shows "Saved to notes"')
+        const after = await J(await api(`/api/workspaces/${ws.id}/notes`))
+        const mine = after.notes.filter(n => n.by === 'assistant')
+        check(mine.length >= 1 && mine.some(n => /yellow|red|option 2/i.test(n.text)), `[wsnotes] the assistant saved a note of its own (${mine.map(n => n.text).join(' | ')})`)
+        await shot('wsnotes-8-chat-saved')
+        const undo = page.getByRole('button', { name: 'Undo', exact: true }).first()
+        if (await undo.count()) {
+          await undo.click(); await sleep(2000)
+          const left = await J(await api(`/api/workspaces/${ws.id}/notes`))
+          check(left.notes.length < after.notes.length, '[wsnotes] Undo in the chat removes the note')
+          await shot('wsnotes-9-chat-undone')
+        } else check(false, '[wsnotes] the trace has an Undo')
+      }, `${BASE}/workspaces/${ws.id}`, t => /Saved to notes|Already in notes|notes/i.test(t))
+      // Put a note back by hand, then a brand new chat has to know it without being told.
+      await api(`/api/workspaces/${ws.id}/notes`, { method: 'POST', body: JSON.stringify({ text: 'Kofi chose option 2, the warm yellow mark.' }) })
+      await scenario('wsnotes-read', 'Which logo option did Kofi choose? Answer in one short sentence from what you know about this job.', async (text) => {
+        check(/yellow|option 2/i.test(text.split('Which logo option did Kofi choose?').pop() || ''), '[wsnotes] a new chat in the workspace already knows the note')
+      }, `${BASE}/workspaces/${ws.id}`, t => /yellow|option 2/i.test(t))
+    } catch (e) { check(false, `[wsnotes] ${redact(e.message).slice(0, 220)}`) }
   }
 
   if (problems.length) process.exitCode = 1

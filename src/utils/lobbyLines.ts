@@ -61,6 +61,7 @@ export function phraseFor(part: Part): string {
   if (name === 'load_external_skill') return 'Opening a skill.'
   if (name === 'install_skill') return 'Keeping a skill for you.'
   if (name === 'run_in_cloud') return 'Running the plan in a fresh cloud box.'
+  if (name === 'run_on_github') return 'Running the plan on your GitHub.'
   if (name === 'run_on_computer') return 'Running the plan on your computer.'
   if (name === 'add_tool_server') return 'Adding the tool server.'
   if (name === 'look_in_folder') return 'Looking in your folder.'
@@ -72,6 +73,8 @@ export function phraseFor(part: Part): string {
   if (name === 'chart') return 'Drawing a chart.'
   if (name === 'weather') return 'Checking the weather.'
   if (name === 'remember' || name === 'forget_memory') return 'Updating my notes about you.'
+  if (name === 'save_to_notes') return 'Saving a note.'
+  if (name === 'update_where_we_are') return 'Updating where we are.'
   if (name.startsWith('create_')) return `Making ${words(name.slice(7))}.`
   if (name === 'integration_execute') return `Working in ${provider(part.input)}.`
   // A browsing job is many small steps: say where it goes, then stay quiet unless the assistant speaks.

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { MODELS } from '../../../shared/utils/models'
 import { parseMyModelId } from '../../../shared/modelProviders'
+import { isPersonId } from '../../../shared/mascots'
 
 /** Most agents one person can keep. */
 export const MAX_AGENTS_PER_USER = 10
@@ -22,7 +23,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'study_sites', label: 'Study designs', detail: 'Looks at live pages like a person would, reads the colours and fonts they use, and finds free icons and fonts to build with.', tools: ['look_at_page', 'design_tokens', 'find_icons', 'find_fonts'] },
   { id: 'more_skills', label: 'Find skills online', detail: 'Looks for a skill on GitHub when none fits, opens one for a chat, or keeps one in your list, only after you approve it.', tools: ['find_skill', 'load_external_skill', 'install_skill'] },
   { id: 'setup_check', label: 'Check what is connected', detail: 'Before a job, checks which of your apps, tool servers and computers are ready and what is missing. Connects nothing.', tools: ['check_setup'] },
-  { id: 'cloud_run', label: 'Run in a cloud box', detail: 'Runs an approved plan in a fresh cloud box that is deleted afterwards. It has none of your files or accounts, and each plan uses credits.', tools: ['run_in_cloud'], sensitive: true },
+  { id: 'cloud_run', label: 'Run in a cloud box', detail: 'Runs an approved plan in a fresh, empty place that is deleted afterwards: the OpenLobs cloud box (uses credits) or your own GitHub (uses your GitHub minutes). It has none of your files or accounts.', tools: ['run_in_cloud', 'run_on_github'], sensitive: true },
   { id: 'add_servers', label: 'Add tool servers for you', detail: 'Adds a checked tool server that needs no sign-in after you approve it. Nothing is switched on: you read and allow each of its tools yourself.', tools: ['add_tool_server'], sensitive: true },
   { id: 'read_code', label: 'Read GitHub and the Reef', detail: 'Reads public GitHub projects and searches what people have shared in the Reef. Read-only.', tools: ['github_read', 'community_search'] },
   { id: 'create_files', label: 'Create files', detail: 'Makes Word, PDF, Excel and PowerPoint files and web pages you can download, open beside the chat, and change one part at a time.', tools: ['create_document', 'create_spreadsheet', 'create_presentation', 'create_page', 'edit_file'] },
@@ -58,7 +59,9 @@ export const agentInputSchema = z.object({
     .refine(list => list.every(id => GROUP_IDS.includes(id)), 'Unknown tool group')
     .transform(list => GROUP_IDS.filter(id => list.includes(id))),
   skills: z.array(z.string().max(64)).max(50).default([]).transform(list => [...new Set(list)]),
-  maxSteps: z.coerce.number().int().min(MIN_STEPS).max(MAX_STEPS).default(DEFAULT_STEPS)
+  maxSteps: z.coerce.number().int().min(MIN_STEPS).max(MAX_STEPS).default(DEFAULT_STEPS),
+  /** The person who stands for this agent (see shared/mascots). Empty until one is chosen; the first save picks one. */
+  mascot: z.string().nullable().optional().default(null).refine(m => m === null || isPersonId(m), 'Unknown mascot')
 })
 
 export type AgentInput = z.infer<typeof agentInputSchema>
@@ -83,7 +86,7 @@ export function allowedToolNames(agent: Pick<Agent, 'tools'>): Set<string> {
 export function filterTools<T extends Record<string, unknown>>(all: T, agent: Pick<Agent, 'tools'>): Partial<T> {
   const allowed = allowedToolNames(agent)
   const mcp = agent.tools.includes('mcp')
-  return Object.fromEntries(Object.entries(all).filter(([name]) => name === 'load_skill' || name === 'read_workspace_file' || allowed.has(name) || (mcp && name.startsWith(MCP_TOOL_PREFIX)))) as Partial<T>
+  return Object.fromEntries(Object.entries(all).filter(([name]) => name === 'load_skill' || name === 'read_workspace_file' || name === 'save_to_notes' || name === 'update_where_we_are' || name === 'propose_learning' || allowed.has(name) || (mcp && name.startsWith(MCP_TOOL_PREFIX)))) as Partial<T>
 }
 
 /** Keeps only the skills this agent has switched on; unknown names are ignored. */
