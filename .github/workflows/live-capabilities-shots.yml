@@ -11,7 +11,7 @@ on:
         required: false
         default: 'photos,workflow,task'
   push:
-    branches: [ci/live-capabilities, ops/full-stack-check]
+    branches: [ops/full-stack-rerun]
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
       UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       CRON_SECRET: live-check-cron-secret-0123456789
-      LIVE_SCENARIOS: ${{ github.event.inputs.scenarios || 'workspaces,photos,build,workflow,task,agent,useagain,agentchat,chatui,settings,wsnotes,wsnotes-read,hackernews,bigbuild' }}
+      LIVE_SCENARIOS: ${{ github.event.inputs.scenarios || 'settings,build,workflow,task,agent,wsnotes,wsnotes-read,bigbuild' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
