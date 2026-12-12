@@ -1,0 +1,28 @@
+=== version
+version: exit 0 in 1 s
+=== doctor-all
+doctor-all: exit 1 in 2 s
+=== doctor-ghidra
+doctor-ghidra: exit 0 in 1 s
+=== providers
+providers: exit 0 in 1 s
+=== mcp-handshake
+mcp-handshake: exit 0 in 15 s
+=== js-analysis
+js-analysis: exit 0 in 80 s
+=== exposure-client
+exposure-client: exit 0 in 1 s
+=== exposure-server
+exposure-server: exit 0 in 3 s
+=== native-analyze
+native-analyze: exit 0 in 16 s
+=== native-function-main
+native-function-main: exit 0 in 12 s
+=== native-search
+native-search: exit 0 in 11 s
+=== browser-targets
+browser-targets: exit 0 in 1 s
+=== web-page
+web-page: exit 0 in 4 s
+=== web-bundle
+web-bundle: exit 0 in 1 s
