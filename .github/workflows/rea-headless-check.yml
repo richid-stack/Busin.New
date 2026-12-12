@@ -35,7 +35,7 @@ jobs:
       - name: Install Ghidra (open source) from its GitHub release
         run: |
           set -e
-          url=$(curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.zip')))")
+          url=$(curl -fsSL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest | python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.zip')))")
           echo "Ghidra release: $url"
           curl -fsSL -o /tmp/ghidra.zip "$url"
           unzip -q /tmp/ghidra.zip -d /opt
