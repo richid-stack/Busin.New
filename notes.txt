@@ -1,0 +1,129 @@
+console error: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+console error: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+console error: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+console error: Failed to load resource: the server responded with a status of 401 (Authentication required)
+[build] using google/gemini-3.8-flash
+shot build-1-closed
+shot build-2-open
+[build] rows opened: 1
+
+FAIL [build] about six files created (1)
+shot build-3-preview
+FAIL [build] the preview shows a page
+[workflow] using google/gemini-3.8-flash
+shot workflow-1-closed
+shot workflow-2-open
+[workflow] rows opened: 0
+
+FAIL [workflow] it exists in Workflow Studio
+[task] using google/gemini-3.8-flash
+shot task-1-closed
+shot task-2-open
+[task] rows opened: 0
+
+FAIL [task] the proposal card with a Start button is shown
+shot task-3-card
+FAIL [task] start: locator.click: Timeout 6000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /start task/i }).first()
+
+  google/gemini-3.8-flash has no room right now, next
+  google/gemini-3.5-flash has no room right now, next
+[agent] using google/gemini-3.1-flash-lite
+shot agent-1-closed
+shot agent-2-open
+[agent] rows opened: 1
+
+PASS [agent] the proposal card with a Save button is shown
+shot agent-3-card
+shot agent-4-saved
+shot agent-5-list
+[bigbuild] using google/gemini-3.1-flash-lite
+shot bigbuild-1-closed
+shot bigbuild-2-open
+[bigbuild] rows opened: 4
+
+PASS [bigbuild] about ten files created (10)
+shot bigbuild-3-preview
+PASS [bigbuild] the preview shows a page
+settings sections: Account | Plan and usage | Appearance | Defaults | Voice | Notifications | Approvals and safety | Powers | Data controls
+PASS [settings] the section list has all nine sections
+PASS [settings] Account is the section that opens first
+shot settings-1-account
+PASS [settings] choosing a section opens it and puts it in the address (settings?s=powers)
+PASS [settings] an address with ?s= opens that section
+PASS [settings] an unknown section falls back to Account
+shot settings-2-defaults
+PASS [settings] Defaults are kept on this device ({"newChatModel":"","enterSends":"mod","timeStyle":"exact"})
+PASS [settings] "Always this one" shows a model picker
+shot settings-3-defaults-fixed-model
+PASS [settings] "Last used" clears the fixed model
+PASS [settings] with Ctrl + Enter selected, Enter adds a new line instead of sending
+PASS [settings] Ctrl + Enter sends (chat/a562ecd1-45d5-46cd-9544-c0cf2fec6774)
+PASS [settings] Approvals lists what it always asks first, with mono chips
+PASS [settings] nothing on Approvals pretends to be a switch
+shot settings-4-approvals
+PASS [settings] "Tell me when it is waiting" goes to Notifications
+PASS [settings] every power starts on ({"web":true,"browser":true,"computer":true,"cloud":true,"apps":true,"notes":true})
+PASS [settings] an unknown power is refused
+PASS [settings] a non-boolean value is refused
+shot settings-5-powers
+PASS [settings] Powers shows the cloud switch on
+PASS [settings] switching one off saves only that one ({"web":true,"browser":true,"computer":true,"cloud":false,"apps":true,"notes":true})
+PASS [settings] the switch is still off after a reload
+shot settings-6-powers-off
+PASS [settings] switching it back on works
+PASS [settings] the memory switch is on the Powers page
+PASS [settings] on a phone the list scrolls sideways and the open section is in view ({"scrolls":true,"inView":true})
+shot settings-7-phone-powers
+shot settings-8-data
+PASS [settings] Clear memory asks first
+shot settings-9-confirm
+PASS [settings] Cancel leaves memory alone
+PASS [settings] confirming clears memory
+PASS [settings] Delete all chats asks first
+PASS [settings] Cancel leaves the chats alone
+PASS [settings] confirming deletes every chat (0 left)
+PASS [settings] a chat inside a workspace was deleted too
+PASS [settings] the workspace itself stays
+shot settings-10-after-delete
+PASS [wsnotes] a new workspace has every power on and no summary ({"web":true,"browser":true,"computer":true,"cloud":true,"apps":true,"notes":true})
+PASS [wsnotes] the tabs are plain words with no counts (Chats|Notes)
+shot wsnotes-1-chats-tab
+PASS [wsnotes] Powers starts at 6 of 6 on (Powers What the assistant may use here 6 OF 6 ON)
+shot wsnotes-2-powers-open
+PASS [wsnotes] switching one off saves only that one ({"web":true,"browser":true,"computer":true,"cloud":false,"apps":true,"notes":true})
+PASS [wsnotes] the count follows
+PASS [wsnotes] it is still off after a reload
+PASS [wsnotes] switching it back on works
+PASS [wsnotes] switched web off in Settings
+PASS [wsnotes] a power off in Settings is locked off in the workspace
+shot wsnotes-3-locked-by-settings
+PASS [wsnotes] ?tab=notes opens the Notes tab
+PASS [wsnotes] empty notes say so
+shot wsnotes-4-notes-empty
+PASS [wsnotes] the summary is saved as the person's ({"text":"Logo direction is chosen. Next: export the files.","by":"you","at":"2026-12-12T01:15:02.552Z"})
+PASS [wsnotes] a typed note is saved
+PASS [wsnotes] it shows in the list with a YOU chip
+shot wsnotes-5-notes-filled
+PASS [wsnotes] a note can be deleted
+PASS [wsnotes] with notes off the page says the assistant is not reading or saving them
+shot wsnotes-6-notes-off
+PASS [wsnotes] on a phone the Notes tab does not widen the page
+shot wsnotes-7-phone-notes
+[wsnotes] using google/gemini-3.1-flash-lite
+shot wsnotes-1-closed
+shot wsnotes-2-open
+[wsnotes] rows opened: 1
+
+PASS [wsnotes] the trace shows "Saved to notes"
+PASS [wsnotes] the assistant saved a note of its own (Kofi selected the warm yellow mark for his logo and requested that no red be used in the design.)
+shot wsnotes-8-chat-saved
+PASS [wsnotes] Undo in the chat removes the note
+shot wsnotes-9-chat-undone
+[wsnotes-read] using google/gemini-3.1-flash-lite
+shot wsnotes-read-1-closed
+shot wsnotes-read-2-open
+[wsnotes-read] rows opened: 0
+
+PASS [wsnotes] a new chat in the workspace already knows the note

@@ -1,0 +1,551 @@
+[info] Using `[36mindex.html[39m` as renderer template.
+[unplugin-vue-components] component "ModalConfirm"(/home/runner/work/Busin.New/Busin.New/src/components/settings/ModalConfirm.vue) has naming conflicts with other components, ignored.
+
+  [32m[1mVITE[22m v8.3.0[39m  [2mready in [0m[1m888[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m3100[22m/[39m
+[2m1:07:30 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33m@ai-sdk/vue, ai, ofetch[32m[39m
+[2m1:07:31 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m1:07:32 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m1:07:32 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33m@comark/vue, @comark/vue/plugins/shiki, @shikijs/langs/c, @shikijs/langs/cpp, @shikijs/langs/css, @shikijs/langs/diff, @shikijs/langs/dockerfile, @shikijs/langs/go, @shikijs/langs/graphql, @shikijs/langs/html, @shikijs/langs/java, @shikijs/langs/kotlin, @shikijs/langs/php, @shikijs/langs/python, @shikijs/langs/ruby, @shikijs/langs/rust, @shikijs/langs/sql, @shikijs/langs/swift, @shikijs/langs/toml, @shikijs/langs/xml, @vue-flow/background, @vue-flow/controls, @vue-flow/core, @vue-flow/minimap, dagre, date-fns, vue-chrts, zod[32m[39m
+[2m1:07:32 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+[2m1:07:34 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m1:07:35 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependency optimized: [33mvue-router/experimental[32m[39m
+[2m1:07:35 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+[chat] finished: stop, 1 step(s), google/gemini-3.8-flash
+[chat] google/gemini-3.8-flash is out of room, continuing on google/gemini-3.5-flash
+[chat] google/gemini-3.5-flash is out of room, continuing on groq/gpt-oss-120b
+[chat] model error: Invalid API Key
+[chat] finished: tool-calls, 1 step(s), google/gemini-3.8-flash
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16796:12)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at Object.flush (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10914:23) {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object], [Object], [Object] ],
+    tools: [
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a688d6bd0e1498b2-SEA',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Sat, 12 Dec 2026 01:08:36 GMT',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=vfQD1fR0Hg3GKkhxf16YyWZQt_8fNg9tVA3qKFWZxpM-1797037716.0095637-1.0.1.1-DFX3mcV3A_wIat9_xOR3G4.XDxN2X4VpqCxImPhzb446_xLzzkVyxG_ckQNE043FE1974i_9WBdeWQAFFmZ5FE1_ZUh_aGMQH0Xyw_25qrj.tWPO75z4mZ40vSYLneNP; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Sat, 12 Dec 2026 01:38:36 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01m9kwpwhne9b9f6kb4v7ynhdp'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] finished: stop, 1 step(s), google/gemini-3.8-flash
+[chat] google/gemini-3.8-flash is out of room, continuing on google/gemini-3.5-flash
+[chat] google/gemini-3.5-flash is out of room, continuing on groq/gpt-oss-120b
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16796:12)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a688d8a53b66ba09-SEA',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Sat, 12 Dec 2026 01:09:54 GMT',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=kLwejEwtgE2m7NV0Ueo44vEjHIKBKHFQAMSzgNJEae0-1797037794.1143148-1.0.1.1-Hldv9eQpcP6a8avoRoe_WK9ZaH6k1YUSb6U24yS5McjShLD0Gao4m27QwJMc5b5Ee2n7VdR7iLTUkkzUGPqJht9UVSy9RpqqYbWKYiF9VZRO6KGn4Jm2av127ZJK99XU; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Sat, 12 Dec 2026 01:39:54 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01m9kws8tde03vbchfzbj9v4z3'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] finished: stop, 1 step(s), google/gemini-3.8-flash
+[chat] google/gemini-3.8-flash is out of room, continuing on google/gemini-3.5-flash
+[chat] google/gemini-3.5-flash is out of room, continuing on groq/gpt-oss-120b
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16796:12)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object], [Object],
+      [Object], [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a688da433d12ba09-SEA',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Sat, 12 Dec 2026 01:11:00 GMT',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=6MO4LAmFCCrceHbF0mVfG776OOG74fy7bO0C5bBdOUI-1797037860.3577511-1.0.1.1-CqlYwomzx2201O1ZcYN1QUSLSMa.JDFxhXCdx4zubqVcQ37iQ_3HdtmPAt4y3ui.AKZsWG0hh6jFZGZ0OMKUYz4Ca2IsIR2v0AlYVhEUWtv8RDCVDQ8qz.HgcoDsOpg4; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Sat, 12 Dec 2026 01:41:00 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01m9kwv9gje2ka5rbnqdc2spb1'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] google/gemini-3.8-flash is out of room, continuing on google/gemini-3.5-flash
+[chat] google/gemini-3.5-flash is out of room, continuing on groq/gpt-oss-120b
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16796:12)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a688db4cc973ba09-SEA',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Sat, 12 Dec 2026 01:11:42 GMT',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=mujpwocuvsi.phN_hiGb5.fDwSjhQEk_U0yyfgOI1FQ-1797037902.849407-1.0.1.1-4U9WzCCFwW2otapZBNQrB4IZrI.Bvl1yYLfVKCEDVUm64RLdG867KtJFhQOhuP0nFlO_4a1_JO9zTJkjka0EtPdYp0iwrDSaQfHLyCLO3hJDSiKQEBsqjFA2DdU9j8OY; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Sat, 12 Dec 2026 01:41:42 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01m9kwwk0cekn94kgaw63aq2ch'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] google/gemini-3.8-flash is out of room, continuing on google/gemini-3.5-flash
+[chat] google/gemini-3.5-flash is out of room, continuing on groq/gpt-oss-120b
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16796:12)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a688db4e9a46ba09-SEA',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Sat, 12 Dec 2026 01:11:43 GMT',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=Rd_mAgL..L6FxRi4fgAZ3ImPsSmdxFiGMAoGj9rfg4s-1797037903.1404119-1.0.1.1-37tfhvcVWzvrHSwwmBUceURyehhG3PXxdHE3PzVaMMGjmGOJggmeZ7YULjOxS5u37OIuSWVAdNFTdVOXT9hp.DyiHOwJQz1Vy.0dZl0ig4yX1EE79Y4lwTRWtyqHWe7t; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Sat, 12 Dec 2026 01:41:43 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01m9kwwk9feztvby810efxbjgb'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] google/gemini-3.5-flash is out of room, continuing on groq/gpt-oss-120b
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16796:12)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a688db500ae3ba09-SEA',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Sat, 12 Dec 2026 01:11:43 GMT',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=5y2pp16nLOCZYtfVpveNzUtVIXTsnc7T25ae_gOE9Oo-1797037903.3672905-1.0.1.1-bsG9EK_2iT_LH8dF31WA5ncslOHB5jHYrAZUMtRNo3zUXAcOn1X.qPDILGFALbtXLacF7Ba.1rWre13C3Doc9C2LYFGORXSOEftL15VUV18wSgNFMXTnRVBamncWNql.; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Sat, 12 Dec 2026 01:41:43 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01m9kwwkgfe3vv45eyskcmyay4'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] google/gemini-3.5-flash is out of room, continuing on groq/gpt-oss-120b
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16796:12)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a688db516b94ba09-SEA',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Sat, 12 Dec 2026 01:11:43 GMT',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=q28gy2QyXzQUAVWF64._UB5otlyWIzLVLKTbvnVxAD0-1797037903.591063-1.0.1.1-eCxUvhRrLdTPxBqBpl7ppUSr6B6SmyFQ2_w7i.4lIX_IjSQWZnzB_M30UFXHP6DNkIACCAq450GWlRE_ror0pco2ipCXDqX.YYq7wromAYatZAA7.z6iTUYl4PshFi27; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Sat, 12 Dec 2026 01:41:43 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01m9kwwkqken4b91jpxh2nq12d'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] finished: stop, 1 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 2 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 1 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 2 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 1 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 1 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 2 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 1 step(s), google/gemini-3.1-flash-lite
+[chat] finished: stop, 1 step(s), google/gemini-3.1-flash-lite
