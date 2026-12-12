@@ -55,6 +55,7 @@ jobs:
       - name: Run the checks
         continue-on-error: true
         run: |
+          set +e
           mkdir -p rea-results && cd rea-results
           run() { name="$1"; shift; echo "=== $name" | tee -a ../steps.txt; s=$(date +%s); ( "$@" ) > "$name.out" 2> "$name.err"; code=$?; echo "$name: exit $code in $(( $(date +%s)-s )) s" | tee -a ../steps.txt; }
           run version rea --version
