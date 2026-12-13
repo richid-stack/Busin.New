@@ -1,0 +1,11 @@
+shot 01-setup http://localhost:5678/setup
+shot 02-after-setup http://localhost:5678/assistant
+shot 03-home http://localhost:5678/home/workflows
+create workflow 200 browser-id true
+shot 07-canvas http://localhost:5678/workflow/WyVk8OQ7NRaVnQh3
+shot 08-executed http://localhost:5678/workflow/WyVk8OQ7NRaVnQh3
+shot 09-node-panel http://localhost:5678/workflow/WyVk8OQ7NRaVnQh3/if
+shot 10-executions http://localhost:5678/workflow/WyVk8OQ7NRaVnQh3/executions/1
+shot 04-editor-empty http://localhost:5678/workflow/LgEkQV6JhLc5cCAq?new=true
+shot 05-node-picker http://localhost:5678/workflow/LgEkQV6JhLc5cCAq?new=true
+shot 06-credentials http://localhost:5678/home/credentials

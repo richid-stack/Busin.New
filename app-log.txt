@@ -1,0 +1,60 @@
+Finished migration AddAgentApprovalJobKind1795188950328
+Starting migration AddAgentApprovalExecutionOwner1795188950677
+Finished migration AddAgentApprovalExecutionOwner1795188950677
+Starting migration CreateExecutionLedgerParkedTable1795203017443
+Finished migration CreateExecutionLedgerParkedTable1795203017443
+Starting migration MakeExecutionLedgerProjectIdNullable1795297187883
+Finished migration MakeExecutionLedgerProjectIdNullable1795297187883
+Starting migration AddIsScaffoldToAppVersion1795437691005
+Finished migration AddIsScaffoldToAppVersion1795437691005
+Starting migration CreateAgentExecutionStatistics1795444905000
+Finished migration CreateAgentExecutionStatistics1795444905000
+Starting migration CreateProjectWorkflowReviewSettingsTable1795450721000
+Finished migration CreateProjectWorkflowReviewSettingsTable1795450721000
+Starting migration AllowImportSourceOnAiPreference1795524706285
+Finished migration AllowImportSourceOnAiPreference1795524706285
+Starting migration AddSkillFileEncoding1795546358453
+Finished migration AddSkillFileEncoding1795546358453
+Starting migration CreateAgentAttentionFlags1795546358454
+Finished migration CreateAgentAttentionFlags1795546358454
+Starting migration ClearExecutionLedgerBacklog1795623388225
+Finished migration ClearExecutionLedgerBacklog1795623388225
+Starting migration AddTestChatToAgentExecutionThreads1795698661898
+Finished migration AddTestChatToAgentExecutionThreads1795698661898
+Starting migration CreateMcpServerTables1795765972133
+Finished migration CreateMcpServerTables1795765972133
+Starting migration DeletePersonalProjectTypeAvailabilityPolicies1795778326728
+Finished migration DeletePersonalProjectTypeAvailabilityPolicies1795778326728
+Starting migration DropAppVisibility1795794866213
+Finished migration DropAppVisibility1795794866213
+Starting migration AddCollectTracesToAgents1796216174853
+Finished migration AddCollectTracesToAgents1796216174853
+n8n Task Broker ready on 127.0.0.1, port 5679
+Failed to start Python task runner in internal mode. because Python 3 is missing from this system. Launching a Python runner in internal mode is intended only for debugging and is not recommended for production. Users are encouraged to deploy in external mode. See: https://docs.n8n.io/hosting/configuration/task-runners/#setting-up-external-mode
+
+There is a deprecation related to your n8n setup. Please take the recommended actions to update your configuration:
+ - N8N_RUNNERS_MODE -> Internal task runner mode is deprecated and will be removed in a future version. For isolation and scaling, run the task runner launcher as a separate process, set this variable to `external` and share `N8N_RUNNERS_AUTH_TOKEN` with the launcher. See https://docs.n8n.io/deploy/host-n8n/configure-n8n/set-up-task-runners
+
+[license SDK] Skipping renewal on init: license cert is not initialized
+Registered runner "JS Task Runner" (0IWVNR_CGrL7Zn7M6tr00) 
+Seeded the system trusted source
+Generated new OAuth access-token signing key
+Instance registered
+Cluster aligned on version 3.5.6
+Discovered 4 cluster checks
+Recorded version change: (none) -> 3.5.6
+Generated new instance OAuth JWE key pair
+Sandbox: enabled=false provider=n8n-sandbox (from env)
+Version: 3.5.6
+Building workflow dependency index...
+Finished building workflow dependency index. Processed 0 draft workflows, 0 published workflows, 0 unpublished workflows.
+Telemetry event "Instance started" carries no user_id, so PostHog drops it. Pass user_id in the event properties at the emit site.
+Scheduler started
+
+Editor is now accessible via:
+http://localhost:5678
+Pruning old insights data
+Owner was set up successfully
+(node:7) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+User survey updated successfully
