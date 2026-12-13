@@ -1,0 +1,9 @@
+FAIL 01-home page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+FAIL 02-chatflows page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/chatflows
+FAIL 03-agentflows page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/agentflows
+FAIL 04-marketplaces page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/marketplaces
+FAIL 05-tools page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/tools
+FAIL 06-credentials page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/credentials
+FAIL 07-canvas page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/canvas
+FAIL dark-home page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+FAIL phone-home page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/

@@ -1,0 +1,60 @@
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/errors/index.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/config/config.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/config/index.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/command.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/index.js
+- /usr/local/lib/node_modules/flowise/bin/run
+Error: Cannot find module '@smithy/eventstream-codec'
+Require stack:
+- /usr/local/lib/node_modules/flowise/node_modules/flowise-components/node_modules/@langchain/community/dist/llms/bedrock/web.cjs
+- /usr/local/lib/node_modules/flowise/node_modules/flowise-components/node_modules/@langchain/community/dist/llms/bedrock/index.cjs
+- /usr/local/lib/node_modules/flowise/node_modules/flowise-components/dist/nodes/llms/AWSBedrock/AWSBedrock.js
+- /usr/local/lib/node_modules/flowise/dist/NodesPool.js
+- /usr/local/lib/node_modules/flowise/dist/index.js
+- /usr/local/lib/node_modules/flowise/dist/commands/start.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/module-loader.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/help/index.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/errors/handle.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/errors/index.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/config/config.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/config/index.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/command.js
+- /usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/index.js
+- /usr/local/lib/node_modules/flowise/bin/run
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+    at Module._load (node:internal/modules/cjs/loader:1038:27)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+    at require (node:internal/modules/helpers:182:18)
+    at Object.<anonymous> (/usr/local/lib/node_modules/flowise/node_modules/flowise-components/node_modules/@langchain/community/dist/llms/bedrock/web.cjs:8:69)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+    at require (node:internal/modules/helpers:182:18)
+    at Object.<anonymous> (/usr/local/lib/node_modules/flowise/node_modules/flowise-components/node_modules/@langchain/community/dist/llms/bedrock/index.cjs:2:34)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+2026-12-13 00:48:59 [INFO]: 🔧 [server]: Nodes pool initialized successfully
+2026-12-13 00:48:59 [INFO]: ⏹️ [server]: Abort controllers pool initialized successfully
+2026-12-13 00:48:59 [INFO]: 🔑 [server]: Encryption key initialized successfully
+2026-12-13 00:48:59 [INFO]: 🔐 [server]: Auth initialized successfully
+2026-12-13 00:48:59 [INFO]: 🚦 [server]: Rate limiters initialized successfully
+2026-12-13 00:48:59 [INFO]: 💾 [server]: Cache pool initialized successfully
+2026-12-13 00:48:59 [INFO]: 📊 [server]: Usage cache manager initialized successfully
+2026-12-13 00:48:59 [INFO]: 📈 [server]: Telemetry initialized successfully
+2026-12-13 00:48:59 [INFO]: 🌊 [server]: SSE Streamer initialized successfully
+2026-12-13 00:48:59 [INFO]: 🎉 [server]: All initialization steps completed successfully!
+2026-12-13 00:48:59 [ERROR]: TypeError: this.db.exec is not a function
+    at new SQLiteStore (/usr/local/lib/node_modules/flowise/node_modules/connect-sqlite3/lib/connect-sqlite3.js:56:17)
+    at initializeDBClientAndStore (/usr/local/lib/node_modules/flowise/dist/enterprise/middleware/passport/SessionPersistance.js:96:23)
+    at _initializePassportMiddleware (/usr/local/lib/node_modules/flowise/dist/enterprise/middleware/passport/index.js:87:88)
+    at initializeJwtCookieMiddleware (/usr/local/lib/node_modules/flowise/dist/enterprise/middleware/passport/index.js:108:11)
+    at App.config (/usr/local/lib/node_modules/flowise/dist/index.js:183:60)
+    at Object.start (/usr/local/lib/node_modules/flowise/dist/index.js:331:21)
+    at async Start.run (/usr/local/lib/node_modules/flowise/dist/commands/start.js:37:9)
+    at async Start._run (/usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/command.js:302:22)
+    at async Config.runCommand (/usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/config/config.js:424:25)
+    at async Object.run (/usr/local/lib/node_modules/flowise/node_modules/@oclif/core/lib/main.js:94:16)
