@@ -1,0 +1,13 @@
+shot 01-first http://localhost:3001/onboarding
+shot 02-step http://localhost:3001/onboarding/llm-preference
+shot 03-step http://localhost:3001/onboarding/llm-preference
+shot 04-step http://localhost:3001/onboarding/llm-preference
+shot 05-step http://localhost:3001/onboarding/llm-preference
+shot 06-step http://localhost:3001/onboarding/llm-preference
+shot 07-step http://localhost:3001/onboarding/llm-preference
+shot 08-step http://localhost:3001/onboarding/llm-preference
+shot 09-after http://localhost:3001/
+shot 10-settings-llm http://localhost:3001/settings/llm-preference
+shot 11-settings-skills http://localhost:3001/settings/agent-skills
+shot dark-home http://localhost:3001/
+shot phone-home http://localhost:3001/
