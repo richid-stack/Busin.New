@@ -1,0 +1,31 @@
+Error response from daemon: No such container: app
+web-1  | ▲ Next.js 16.4.6
+web-1  | - Local:         http://localhost:3000
+web-1  | - Network:       http://0.0.0.0:3000
+api-1  | 2026-12-13 07:15:02.362 INFO [Dummy-2] [_client.py:1025] d641b08704575857837306c1fea5362e - HTTP Request: GET https://tmpl.dify.ai/apps?language=en-US "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:02.690 INFO [Dummy-3] [_client.py:1025] ff1f0321c9b95f9b9442dc974055e8af - HTTP Request: GET https://updates.dify.ai?current_version=1.21.0 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:03.193 INFO [Dummy-4] [_client.py:1025] 67e273a6368156af939919d09875e353 - HTTP Request: GET https://tmpl.dify.ai/apps/learn-dify?language=en-US "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:09.313 INFO [Dummy-5] [_client.py:1025] c14c98861b2a59f0ab13225b28644919 - HTTP Request: GET https://updates.dify.ai?current_version=1.21.0 "HTTP/1.1 200 OK"
+web-1  | ✓ Ready in 0ms
+api-1  | 2026-12-13 07:15:19.582 INFO [Dummy-6] [_client.py:1025] 7ec3a1fa81815044bdc7cfc62c9f3ab3 - HTTP Request: POST http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/installation/missing "HTTP/1.1 200 OK"
+web-1  | ✓ Running next.config took 1.5ms
+api-1  | 2026-12-13 07:15:20.420 INFO [Dummy-7] [_client.py:1025] 402fbfc2af445113869af478af8e228b - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/agent_strategies?page=1&page_size=256 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:20.432 INFO [Dummy-8] [_client.py:1025] c6c0b68ec87754cdad17ecdeee3581b4 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/triggers?page=1&page_size=256 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:20.442 INFO [Dummy-9] [_client.py:1025] 732660b67f3a50a8b30859a750998d45 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/models/bindings "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:20.460 INFO [Dummy-9] [_client.py:1025] 732660b67f3a50a8b30859a750998d45 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/models?page=1&page_size=256 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:20.486 INFO [Dummy-10] [_client.py:1025] afade235264452cf9b5b27eb5493bc61 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/tools?page=1&page_size=256 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:20.739 INFO [Dummy-11] [_client.py:1025] 57d1009898395c9989e2f2a5912ac540 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/install/tasks?page=1&page_size=100 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:21.292 INFO [Dummy-12] [_client.py:1025] 500a32a0c63055a0944c7bf269b64595 - HTTP Request: POST http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/installation/fetch/batch "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:55.035 INFO [Dummy-13] [_client.py:1025] ac083e9d6b64512cbcfc28c6569a26d1 - HTTP Request: GET https://updates.dify.ai?current_version=1.21.0 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:15:59.927 INFO [Dummy-14] [_client.py:1025] e3baa04a95a756cd8687e1e9573ea4af - HTTP Request: GET https://updates.dify.ai?current_version=1.21.0 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:04.675 INFO [Dummy-15] [_client.py:1025] 840de5d593295afab35727f9656c0fd3 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/tool/list?page=1&page_size=30&response_type=paged&query=&language=en_US "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:04.705 INFO [Dummy-16] [_client.py:1025] dc43850daeb3560e8fb080ed288ec5d4 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/install/tasks?page=1&page_size=100 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:04.707 INFO [Dummy-17] [_client.py:1025] 864650f065885d399caeef2c88c1daf0 - HTTP Request: POST http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/debugging/key "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:04.900 INFO [Dummy-18] [_client.py:1025] 1f6541d2ccd852b6a07d0fbff9447105 - HTTP Request: GET https://updates.dify.ai?current_version=1.21.0 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:05.031 INFO [Dummy-19] [_client.py:1025] 591ee7c299a85655a010948b8a386719 - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/installation/ids?category=tool "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:05.782 INFO [Dummy-20] [_client.py:1025] 87b8be44e1ff50b5a0af789d4c9dbe48 - HTTP Request: POST http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/installation/fetch/batch "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:10.273 INFO [Dummy-21] [_client.py:1025] 9116f5f44a575073b974398b3eda90ff - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/models/bindings "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:10.288 INFO [Dummy-22] [_client.py:1025] b144e60893615bc1ac05d8d30a8585da - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/install/tasks?page=1&page_size=100 "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:10.293 INFO [Dummy-23] [_client.py:1025] 56ea63e8a86b520dafa6154e5f61af0a - HTTP Request: POST http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/debugging/key "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:10.322 INFO [Dummy-24] [_client.py:1025] 52be2372ff1e5eaf98714d6316e9536b - HTTP Request: GET http://plugin_daemon:5002/plugin/26a54a65-4a0a-402c-adc0-b4cafa898a05/management/installation/ids?category=model "HTTP/1.1 200 OK"
+api-1  | 2026-12-13 07:16:10.376 INFO [Dummy-25] [_client.py:1025] 824b619b69c959f3a0f045ec3a8949dc - HTTP Request: GET https://updates.dify.ai?current_version=1.21.0 "HTTP/1.1 200 OK"

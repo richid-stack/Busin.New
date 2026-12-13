@@ -1,0 +1,14 @@
+shot 01-install http://localhost/install
+shot 02-after-install http://localhost/
+shot 04-studio http://localhost/apps
+dsl file exists true /tmp/dify/api/tests/fixtures/workflow/test_complex_branch.yml
+shot 05b-file-chosen http://localhost/apps
+shot 06-imported http://localhost/app/2eafb57d-04ad-4d2b-9366-0d78748df2d2/workflow
+url before canvas http://localhost/app/2eafb57d-04ad-4d2b-9366-0d78748df2d2/workflow
+shot 07-canvas http://localhost/app/2eafb57d-04ad-4d2b-9366-0d78748df2d2/workflow
+skip canvas locator.click: Timeout 6000ms exceeded.
+skip run locator.click: Timeout 4000ms exceeded.
+shot 10-explore http://localhost/
+shot 11-knowledge http://localhost/datasets
+shot 12-tools http://localhost/integrations/tools/built-in
+shot 13-plugins http://localhost/integrations/model-provider
