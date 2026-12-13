@@ -1,0 +1,13 @@
+shot 01-home http://localhost:3000/
+shot 02-models http://localhost:3000/workspace/models
+shot 03-knowledge http://localhost:3000/workspace/knowledge
+shot 04-tools http://localhost:3000/workspace/tools
+shot 05-prompts http://localhost:3000/workspace/prompts
+shot 06-admin-settings http://localhost:3000/settings/admin/general
+shot 07-notes http://localhost:3000/notes
+shot 08-playground http://localhost:3000/playground
+shot 09-home-again http://localhost:3000/
+shot 10-user-menu http://localhost:3000/
+shot 11-settings http://localhost:3000/settings/preferences
+shot dark-home http://localhost:3000/
+shot phone-home http://localhost:3000/
