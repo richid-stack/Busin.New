@@ -1,0 +1,10 @@
+shot 01-home http://localhost:3210/chat
+shot 02-chat http://localhost:3210/chat
+shot 03-discover http://localhost:3210/discover
+shot 04-discover-assistants http://localhost:3210/discover/assistant
+shot 05-discover-mcp http://localhost:3210/discover/mcp
+shot 06-providers http://localhost:3210/settings/provider
+shot 07-files http://localhost:3210/changelog/modal
+shot 08-image http://localhost:3210/image
+shot dark-home http://localhost:3210/chat
+shot phone-home http://localhost:3210/chat

@@ -1,0 +1,60 @@
+   - Network:      http://0.0.0.0:3210
+
+ ✓ Starting...
+ ✓ Ready in 90ms
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /app/node_modules/.pnpm/pdfjs-dist@4.10.38/node_modules/pdfjs-dist/legacy/build/pdf.mjs".
+Warning: Cannot polyfill `DOMMatrix`, rendering may be broken.
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+(node:13) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Request error: {"error":"unauthorized","error_description":"Missing bearer token"}
+{"level":30,"time":1797123285957,"pid":13,"hostname":"05d437d2d8c4","msg":"Error in tRPC handler (lambda) on path: market.getMcpList, type: query"}
+Error [TRPCError]: Failed to fetch mcp list
+    at <unknown> (.next/server/chunks/34627.js:3202:19)
+    at async resolveMiddleware (.next/server/chunks/20546.js:1316:17)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async procedure (.next/server/chunks/20546.js:1376:18)
+    at async (.next/server/chunks/57942.js:1964:18)
+    at async resolveResponse (.next/server/chunks/57942.js:2154:20)
+    at async fetchRequestHandler (.next/server/chunks/57942.js:2245:9) {
+  cause: undefined,
+  code: 'INTERNAL_SERVER_ERROR'
+}
+Request error: {"error":"unauthorized","error_description":"Missing bearer token"}
+{"level":30,"time":1797123292607,"pid":13,"hostname":"05d437d2d8c4","msg":"Error in tRPC handler (lambda) on path: market.getMcpList, type: query"}
+Error [TRPCError]: Failed to fetch mcp list
+    at <unknown> (.next/server/chunks/34627.js:3202:19)
+    at async resolveMiddleware (.next/server/chunks/20546.js:1316:17)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async procedure (.next/server/chunks/20546.js:1376:18)
+    at async (.next/server/chunks/57942.js:1964:18)
+    at async resolveResponse (.next/server/chunks/57942.js:2154:20)
+    at async fetchRequestHandler (.next/server/chunks/57942.js:2245:9) {
+  cause: undefined,
+  code: 'INTERNAL_SERVER_ERROR'
+}
+Request error: {"error":"unauthorized","error_description":"Missing bearer token"}
+{"level":30,"time":1797123294753,"pid":13,"hostname":"05d437d2d8c4","msg":"Error in tRPC handler (lambda) on path: market.getMcpList, type: query"}
+Error [TRPCError]: Failed to fetch mcp list
+    at <unknown> (.next/server/chunks/34627.js:3202:19)
+    at async resolveMiddleware (.next/server/chunks/20546.js:1316:17)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async callRecursive (.next/server/chunks/20546.js:1351:18)
+    at async procedure (.next/server/chunks/20546.js:1376:18)
+    at async (.next/server/chunks/57942.js:1964:18)
+    at async resolveResponse (.next/server/chunks/57942.js:2154:20)
+    at async fetchRequestHandler (.next/server/chunks/57942.js:2245:9) {
+  cause: undefined,
+  code: 'INTERNAL_SERVER_ERROR'
+}
