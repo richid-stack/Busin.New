@@ -15,6 +15,7 @@ async function go(page, path, name) {
   try {
     await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 45000 })
     await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {})
+    await page.getByRole('button', { name: /okay, let.?s go|got it|dismiss/i }).first().click({ timeout: 1500 }).catch(() => {})
     await shot(page, name)
   } catch (e) { log('FAIL', name, String(e.message).split('\n')[0]) }
 }
@@ -66,9 +67,56 @@ const flows = {
     })
     for (let i = 0; i < 3; i++) await clickBtn(page, /skip|get started|close|continue|next/i).then(() => page.waitForTimeout(1500)).catch(() => {})
     await go(page, '/home/workflows', '03-home')
+    const node = (name, type, v, pos, parameters = {}) => ({ id: name.toLowerCase().replace(/\W+/g, '-'), name, type, typeVersion: v, position: pos, parameters })
+    const wf = {
+      name: 'Order triage',
+      nodes: [
+        node("When clicking 'Execute workflow'", 'n8n-nodes-base.manualTrigger', 1, [0, 0]),
+        node('Edit Fields', 'n8n-nodes-base.set', 3.4, [240, 0], { assignments: { assignments: [{ id: 'a1', name: 'customer', value: 'Ama Boateng', type: 'string' }, { id: 'a2', name: 'amount', value: 450, type: 'number' }] }, options: {} }),
+        node('If', 'n8n-nodes-base.if', 2.2, [480, 0], { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'strict' }, conditions: [{ id: 'c1', leftValue: '={{ $json.amount }}', rightValue: 300, operator: { type: 'number', operation: 'gt' } }], combinator: 'and' }, options: {} }),
+        node('Big order', 'n8n-nodes-base.noOp', 1, [740, -100]),
+        node('Small order', 'n8n-nodes-base.noOp', 1, [740, 100]),
+        node('AI Agent', '@n8n/n8n-nodes-langchain.agent', 2.2, [480, 320]),
+      ],
+      connections: {
+        "When clicking 'Execute workflow'": { main: [[{ node: 'Edit Fields', type: 'main', index: 0 }]] },
+        'Edit Fields': { main: [[{ node: 'If', type: 'main', index: 0 }]] },
+        If: { main: [[{ node: 'Big order', type: 'main', index: 0 }], [{ node: 'Small order', type: 'main', index: 0 }]] },
+      },
+      settings: { executionOrder: 'v1' },
+    }
+    const r = await page.context().request.post(base + '/rest/workflows', { data: wf })
+    log('create workflow', r.status())
+    const id = (await r.json().catch(() => ({})))?.data?.id
+    if (id) {
+      await go(page, `/workflow/${id}`, '07-canvas')
+      await tryDo('execute', async () => { await page.locator('[data-test-id="execute-workflow-button"]').first().click({ timeout: 5000 }); await page.waitForTimeout(4000); await shot(page, '08-executed') })
+      await tryDo('node panel', async () => { await page.locator('[data-test-id="canvas-node"], .vue-flow__node').filter({ hasText: /^\s*If\s*$|If/ }).first().dblclick({ timeout: 5000 }); await page.waitForTimeout(2500); await shot(page, '09-node-panel'); await page.keyboard.press('Escape') })
+      await tryDo('executions', async () => { await page.getByText('Executions', { exact: true }).first().click({ timeout: 4000 }); await page.waitForTimeout(2500); await shot(page, '10-executions') })
+    }
     await go(page, '/workflow/new', '04-editor-empty')
     await tryDo('add node', async () => { await page.locator('[data-test-id="canvas-plus-button"], [data-test-id="node-creator-plus-button"]').first().click({ timeout: 4000 }); await shot(page, '05-node-picker') })
     await go(page, '/home/credentials', '06-credentials')
+  },
+  async dify(page) {
+    await go(page, '/install', '01-install')
+    await tryDo('install', async () => {
+      await page.fill('input[name="email"]', 'test@example.com'); await page.fill('input[name="name"]', 'tester'); await page.fill('input[name="password"]', 'Passw0rd!2345')
+      await clickBtn(page, /set up|continue|next|install/i); await page.waitForTimeout(6000); await shot(page, '02-after-install')
+    })
+    if (/signin|login|install/.test(page.url())) await tryDo('login', async () => {
+      await page.fill('input[type="email"], input[name="email"]', 'test@example.com'); await page.fill('input[type="password"]', 'Passw0rd!2345'); await clickBtn(page, /sign in|log in|continue/i); await page.waitForTimeout(6000); await shot(page, '03-after-login')
+    })
+    await go(page, '/apps', '04-studio')
+    const dsl = (process.env.DSL_DIR || '') + '/test_complex_branch.yml'
+    await tryDo('import dsl', async () => {
+      await page.getByText(/import dsl file/i).first().click({ timeout: 5000 }); await page.waitForTimeout(1500); await shot(page, '05-import-dialog')
+      await page.setInputFiles('input[type="file"]', dsl); await page.waitForTimeout(1500)
+      await clickBtn(page, /^create$|^import$/i); await page.waitForTimeout(9000); await shot(page, '06-imported')
+    })
+    await tryDo('canvas', async () => { await page.waitForTimeout(6000); await shot(page, '07-canvas'); await page.locator('.react-flow__node').nth(2).click({ timeout: 4000 }); await page.waitForTimeout(1500); await shot(page, '08-node-selected') })
+    await tryDo('add block', async () => { await page.locator('.react-flow__node').first().hover(); await page.waitForTimeout(800); await shot(page, '09-hover') })
+    for (const [pth, n] of [['/explore/apps', '10-explore'], ['/datasets', '11-knowledge'], ['/tools', '12-tools'], ['/plugins', '13-plugins']]) await go(page, pth, n)
   },
   async flowise(page) {
     for (const [p, n] of [['/', '01-home'], ['/chatflows', '02-chatflows'], ['/agentflows', '03-agentflows'], ['/marketplaces', '04-marketplaces'], ['/tools', '05-tools'], ['/credentials', '06-credentials'], ['/canvas', '07-canvas']]) await go(page, p, n)
@@ -87,6 +135,8 @@ const run = flows[app]
 if (!run) { log('unknown app'); process.exit(1) }
 let c = await ctx(); let p = await c.newPage(); await run(p)
 // dark pass and phone pass of the first screen
-c = await ctx({}, 'dark'); p = await c.newPage(); await go(p, '/', 'dark-home')
-c = await ctx(phone); p = await c.newPage(); await go(p, '/', 'phone-home')
+if (!['n8n', 'dify', 'librechat', 'activepieces'].includes(app)) {
+  c = await ctx({}, 'dark'); p = await c.newPage(); await go(p, '/', 'dark-home')
+  c = await ctx(phone); p = await c.newPage(); await go(p, '/', 'phone-home')
+}
 await browser.close()

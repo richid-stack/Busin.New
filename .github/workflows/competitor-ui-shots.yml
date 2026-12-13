@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [openwebui, librechat, lobechat, anythingllm, n8n, flowise, activepieces]
+        app: [n8n, dify, openwebui]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,16 +31,17 @@ jobs:
             anythingllm) mkdir -p /tmp/allm && chmod 777 /tmp/allm && docker run -d --name app -p 3001:3001 --cap-add SYS_ADMIN -v /tmp/allm:/app/server/storage -e STORAGE_DIR=/app/server/storage mintplexlabs/anythingllm; echo "URL=http://localhost:3001" >> $GITHUB_ENV; echo "WAIT=/" >> $GITHUB_ENV ;;
             n8n) docker run -d --name app -p 5678:5678 -e N8N_SECURE_COOKIE=false docker.n8n.io/n8nio/n8n; echo "URL=http://localhost:5678" >> $GITHUB_ENV; echo "WAIT=/healthz" >> $GITHUB_ENV ;;
             flowise) docker run -d --name app -p 3000:3000 flowiseai/flowise; echo "URL=http://localhost:3000" >> $GITHUB_ENV; echo "WAIT=/" >> $GITHUB_ENV ;;
+            dify) git clone --depth 1 https://github.com/langgenius/dify /tmp/dify && cd /tmp/dify/docker && cp .env.example .env && docker compose up -d; echo "URL=http://localhost" >> $GITHUB_ENV; echo "WAIT=/console/api/setup" >> $GITHUB_ENV; echo "TRIES=180" >> $GITHUB_ENV; echo "DSL_DIR=/tmp/dify/api/tests/fixtures/workflow" >> $GITHUB_ENV ;;
             activepieces) docker run -d --name app -p 8080:80 -e AP_QUEUE_MODE=MEMORY -e AP_DB_TYPE=SQLITE3 -e AP_FRONTEND_URL=http://localhost:8080 -e AP_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef -e AP_JWT_SECRET=ci-secret-ci-secret -e AP_TELEMETRY_ENABLED=false ghcr.io/activepieces/activepieces:latest; echo "URL=http://localhost:8080" >> $GITHUB_ENV; echo "WAIT=/" >> $GITHUB_ENV ;;
           esac
       - name: Wait until it answers
         continue-on-error: true
         run: |
-          for i in $(seq 1 90); do
+          for i in $(seq 1 ${TRIES:-90}); do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$WAIT" || true)
             echo "try $i: $code"; [ "$code" = "200" ] && exit 0; sleep 5
           done
-          docker ps -a; docker logs app 2>&1 | tail -40 || true
+          docker ps -a; docker logs app 2>&1 | tail -40 || true; docker compose -f /tmp/dify/docker/docker-compose.yaml ps 2>&1 | tail -20 || true
       - name: Screenshot it
         continue-on-error: true
         run: |
@@ -53,6 +54,7 @@ jobs:
           rm -rf /tmp/res && mkdir -p /tmp/res && cp -r /tmp/pw/shots/${{ matrix.app }}/. /tmp/res/ 2>/dev/null || true
           cp /tmp/pw/run.log /tmp/res/ 2>/dev/null || true
           (docker logs app 2>&1 | tail -60) > /tmp/res/app-log.txt 2>/dev/null || true
+          (cd /tmp/dify/docker 2>/dev/null && docker compose logs --tail=25 api web 2>&1 | tail -60) >> /tmp/res/app-log.txt 2>/dev/null || true
           cd /tmp/res && git init -q -b shots && git config user.name shots && git config user.email actions@users.noreply.github.com
           git add -A && git commit -q -m "${{ matrix.app }} screenshots, run ${{ github.run_id }}" || exit 0
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots:competitor-shots-${{ matrix.app }}
