@@ -116,13 +116,24 @@ const flows = {
     })
     await go(page, '/apps', '04-studio')
     const dsl = (process.env.DSL_DIR || '') + '/test_complex_branch.yml'
+    log('dsl file exists', fs.existsSync(dsl), dsl)
     await tryDo('import dsl', async () => {
-      await page.getByText('Import App', { exact: true }).first().click({ timeout: 8000 }); await page.waitForTimeout(1500); await shot(page, '05-import-dialog')
-      await page.setInputFiles('input[type="file"]', dsl); await page.waitForTimeout(2000); await shot(page, '05b-file-chosen')
-      await clickBtn(page, /^create$|^import$|^confirm$/i); await page.waitForTimeout(9000); await shot(page, '06-imported'); await clickBtn(page, /^confirm$|^got it$|^close$/i).catch(() => {}); await page.waitForTimeout(3000)
+      await page.getByText('Import App', { exact: true }).first().click({ timeout: 8000 }); await page.waitForTimeout(1500)
+      const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 8000 }), page.getByText('Browse', { exact: true }).first().click()])
+      await fc.setFiles(dsl); await page.waitForTimeout(2500); await shot(page, '05b-file-chosen')
+      await page.getByRole('button', { name: /create/i }).last().click({ timeout: 5000 }); await page.waitForTimeout(10000); await shot(page, '06-imported')
+      await page.getByRole('button', { name: /confirm|import|got it/i }).last().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(8000)
     })
-    await tryDo('canvas', async () => { await page.waitForTimeout(6000); await shot(page, '07-canvas'); await page.locator('.react-flow__node').nth(2).click({ timeout: 4000 }); await page.waitForTimeout(1500); await shot(page, '08-node-selected') })
-    await tryDo('add block', async () => { await page.locator('.react-flow__node').first().hover(); await page.waitForTimeout(800); await shot(page, '09-hover') })
+    if (!/\/workflow|\/chatflow|\/app\//.test(page.url())) await tryDo('blank workflow', async () => {
+      await go(page, '/apps', '04b-studio-again')
+      await page.getByText('Create from Blank', { exact: true }).first().click({ timeout: 6000 }); await page.waitForTimeout(1500); await shot(page, '05c-blank-dialog')
+      await page.getByText(/^Workflow$/).first().click({ timeout: 4000 }).catch(() => {})
+      await page.getByPlaceholder(/name/i).first().fill('Order triage').catch(() => {})
+      await page.getByRole('button', { name: /^create$/i }).last().click({ timeout: 4000 }); await page.waitForTimeout(9000)
+    })
+    log('url before canvas', page.url())
+    await tryDo('canvas', async () => { await shot(page, '07-canvas'); await page.locator('.react-flow__node').nth(1).click({ timeout: 6000 }); await page.waitForTimeout(2000); await shot(page, '08-node-selected') })
+    await tryDo('run', async () => { await page.getByRole('button', { name: /^run|test run|preview/i }).first().click({ timeout: 4000 }); await page.waitForTimeout(2500); await shot(page, '09-run-panel') })
     for (const [pth, n] of [['/explore/apps', '10-explore'], ['/datasets', '11-knowledge'], ['/tools', '12-tools'], ['/plugins', '13-plugins']]) await go(page, pth, n)
   },
   async flowise(page) {
