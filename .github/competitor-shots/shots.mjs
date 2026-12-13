@@ -85,8 +85,15 @@ const flows = {
       },
       settings: { executionOrder: 'v1' },
     }
-    const r = await page.context().request.post(base + '/rest/workflows', { data: wf })
-    log('create workflow', r.status())
+    const bid = await page.evaluate(() => localStorage.getItem('n8n-browserId')).catch(() => null)
+    const hdr = bid ? { 'browser-id': bid } : {}
+    let r = await page.context().request.post(base + '/rest/workflows', { data: wf, headers: hdr })
+    log('create workflow', r.status(), 'browser-id', !!bid)
+    if (r.status() === 401) {
+      const l = await page.context().request.post(base + '/rest/login', { data: { emailOrLdapLoginId: 'test@example.com', password: 'Passw0rd!2345' }, headers: hdr })
+      log('login api', l.status())
+      r = await page.context().request.post(base + '/rest/workflows', { data: wf, headers: hdr }); log('create workflow retry', r.status())
+    }
     const id = (await r.json().catch(() => ({})))?.data?.id
     if (id) {
       await go(page, `/workflow/${id}`, '07-canvas')
@@ -110,9 +117,9 @@ const flows = {
     await go(page, '/apps', '04-studio')
     const dsl = (process.env.DSL_DIR || '') + '/test_complex_branch.yml'
     await tryDo('import dsl', async () => {
-      await page.getByText(/import dsl file/i).first().click({ timeout: 5000 }); await page.waitForTimeout(1500); await shot(page, '05-import-dialog')
-      await page.setInputFiles('input[type="file"]', dsl); await page.waitForTimeout(1500)
-      await clickBtn(page, /^create$|^import$/i); await page.waitForTimeout(9000); await shot(page, '06-imported')
+      await page.getByText('Import App', { exact: true }).first().click({ timeout: 8000 }); await page.waitForTimeout(1500); await shot(page, '05-import-dialog')
+      await page.setInputFiles('input[type="file"]', dsl); await page.waitForTimeout(2000); await shot(page, '05b-file-chosen')
+      await clickBtn(page, /^create$|^import$|^confirm$/i); await page.waitForTimeout(9000); await shot(page, '06-imported'); await clickBtn(page, /^confirm$|^got it$|^close$/i).catch(() => {}); await page.waitForTimeout(3000)
     })
     await tryDo('canvas', async () => { await page.waitForTimeout(6000); await shot(page, '07-canvas'); await page.locator('.react-flow__node').nth(2).click({ timeout: 4000 }); await page.waitForTimeout(1500); await shot(page, '08-node-selected') })
     await tryDo('add block', async () => { await page.locator('.react-flow__node').first().hover(); await page.waitForTimeout(800); await shot(page, '09-hover') })

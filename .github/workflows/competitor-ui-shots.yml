@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [n8n, dify, openwebui]
+        app: [n8n, dify]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
