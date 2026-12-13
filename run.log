@@ -1,0 +1,9 @@
+shot 01-register http://localhost:3080/register
+shot 02-new-chat http://localhost:3080/c/new
+shot 03-model-menu http://localhost:3080/c/new
+shot 04-agents http://localhost:3080/workspace/marketplace
+shot 05-new-chat-again http://localhost:3080/c/new
+shot 06-user-menu http://localhost:3080/c/new
+shot 07-settings http://localhost:3080/c/new
+shot dark-home http://localhost:3080/login
+shot phone-home http://localhost:3080/login
