@@ -1,0 +1,6 @@
+shot 01-signup http://localhost:8080/sign-in
+shot 02-after-signup http://localhost:8080/projects/VwuQ1lOVxbsVa7uw2989H/automations
+shot 03-flows http://localhost:8080/projects/VwuQ1lOVxbsVa7uw2989H/automations
+skip new flow locator.click: Timeout 3500ms exceeded.
+shot dark-home http://localhost:8080/sign-in?from=%2F
+shot phone-home http://localhost:8080/sign-in?from=%2F
