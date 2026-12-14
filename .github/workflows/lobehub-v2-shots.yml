@@ -1,0 +1,64 @@
+name: lobehub-v2-shots
+
+# Throwaway: runs the real LobeHub v2 (app + Postgres, nothing else) on GitHub's machine, makes a throwaway
+# account inside it, and screenshots every screen so we can study its design. No model keys are used.
+# Results go to the branch competitor-shots-lobehub-v2.
+on:
+  push:
+    branches: [ops/lobehub-v2-shots]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Make secrets and env file
+        run: |
+          mkdir -p /tmp/lh && cd /tmp/lh
+          {
+            echo "KEY_VAULTS_SECRET=$(openssl rand -base64 32)"
+            echo "AUTH_SECRET=$(openssl rand -base64 32)"
+            echo "APP_URL=http://localhost:3210"
+            echo "DATABASE_URL=postgresql://postgres:labpass@lh-pg:5432/lobechat"
+            node "$GITHUB_WORKSPACE/.github/lobehub-v2/gen-keys.cjs"
+          } > env.list
+          sed 's/=.*/=<hidden>/' env.list
+      - name: Start Postgres
+        run: |
+          docker network create lh
+          docker run -d --name lh-pg --network lh -e POSTGRES_DB=lobechat -e POSTGRES_PASSWORD=labpass paradedb/paradedb:latest-pg17 postgres -c shared_preload_libraries=pg_search,pg_cron,pg_stat_statements
+          for i in $(seq 1 40); do docker exec lh-pg pg_isready -U postgres -h 127.0.0.1 && break; sleep 3; done
+      - name: Start LobeHub v2
+        run: |
+          docker run -d --name app --network lh -p 3210:3210 --env-file /tmp/lh/env.list lobehub/lobehub
+          docker image ls lobehub/lobehub
+      - name: Wait until it answers
+        continue-on-error: true
+        run: |
+          for i in $(seq 1 120); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3210/signin || true)
+            echo "try $i: $code"; [ "$code" = "200" ] && exit 0; sleep 5
+          done
+          docker ps -a; docker logs app 2>&1 | tail -80 || true
+      - name: Screenshot it
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1
+          cp "$GITHUB_WORKSPACE/.github/lobehub-v2/shots.mjs" /tmp/pw/shots.mjs && cd /tmp/pw && node shots.mjs http://localhost:3210 2>&1 | tee run.log
+      - name: Save the screenshots
+        if: always()
+        run: |
+          rm -rf /tmp/res && mkdir -p /tmp/res && cp -r /tmp/pw/shots/. /tmp/res/ 2>/dev/null || true
+          cp /tmp/pw/run.log /tmp/res/ 2>/dev/null || true
+          (docker logs app 2>&1 | tail -150) > /tmp/res/app-log.txt 2>/dev/null || true
+          docker ps -a > /tmp/res/docker-ps.txt 2>&1 || true
+          cd /tmp/res && git init -q -b shots && git config user.name shots && git config user.email actions@users.noreply.github.com
+          git add -A && git commit -q -m "lobehub v2 screenshots, run ${{ github.run_id }}" || exit 0
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" shots:competitor-shots-lobehub-v2
