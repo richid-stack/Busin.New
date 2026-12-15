@@ -27,6 +27,22 @@ jobs:
             echo "AUTH_SECRET=$(openssl rand -base64 32)"
             echo "APP_URL=http://localhost:3210"
             echo "DATABASE_URL=postgresql://postgres:labpass@lh-pg:5432/lobechat"
+            echo "INTERNAL_APP_URL=http://localhost:3210"
+            echo "S3_ENDPOINT=http://localhost:9000"
+            echo "S3_INTERNAL_ENDPOINT=http://localhost:9000"
+            echo "S3_BUCKET=lobe"
+            echo "S3_ENABLE_PATH_STYLE=1"
+            echo "S3_ACCESS_KEY=admin"
+            echo "S3_ACCESS_KEY_ID=admin"
+            echo "S3_SECRET_ACCESS_KEY=labsecret12345"
+            echo "S3_SET_ACL=0"
+            echo "LLM_VISION_IMAGE_USE_BASE64=1"
+            echo "REDIS_URL=redis://lh-redis:6379"
+            echo "REDIS_PREFIX=lobechat"
+            echo "REDIS_TLS=0"
+            echo "GATEWAY_SERVICE_TOKEN=$(openssl rand -hex 16)"
+            echo "AGENT_GATEWAY_URL=http://localhost:8787"
+            echo "DEVICE_GATEWAY_URL=http://localhost:8788"
             node "$GITHUB_WORKSPACE/.github/lobehub-v2/gen-keys.cjs"
           } > env.list
           sed 's/=.*/=<hidden>/' env.list
@@ -34,6 +50,7 @@ jobs:
         run: |
           docker network create lh
           docker run -d --name lh-pg --network lh -e POSTGRES_DB=lobechat -e POSTGRES_PASSWORD=labpass paradedb/paradedb:latest-pg17 postgres -c shared_preload_libraries=pg_search,pg_cron,pg_stat_statements
+          docker run -d --name lh-redis --network lh redis:7-alpine
           for i in $(seq 1 40); do docker exec lh-pg pg_isready -U postgres -h 127.0.0.1 && break; sleep 3; done
       - name: Start LobeHub v2
         run: |
@@ -46,7 +63,7 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3210/signin || true)
             echo "try $i: $code"; [ "$code" = "200" ] && exit 0; sleep 5
           done
-          docker ps -a; docker logs app 2>&1 | tail -80 || true
+          docker ps -a; docker logs app 2>&1 | grep -v '^    at ' | head -80 || true
       - name: Screenshot it
         continue-on-error: true
         run: |
@@ -57,7 +74,8 @@ jobs:
         run: |
           rm -rf /tmp/res && mkdir -p /tmp/res && cp -r /tmp/pw/shots/. /tmp/res/ 2>/dev/null || true
           cp /tmp/pw/run.log /tmp/res/ 2>/dev/null || true
-          (docker logs app 2>&1 | tail -150) > /tmp/res/app-log.txt 2>/dev/null || true
+          (docker logs app 2>&1 | grep -v '^    at ' | head -120) > /tmp/res/app-log-head.txt 2>/dev/null || true
+          (docker logs app 2>&1 | grep -v '^    at ' | tail -60) > /tmp/res/app-log.txt 2>/dev/null || true
           docker ps -a > /tmp/res/docker-ps.txt 2>&1 || true
           cd /tmp/res && git init -q -b shots && git config user.name shots && git config user.email actions@users.noreply.github.com
           git add -A && git commit -q -m "lobehub v2 screenshots, run ${{ github.run_id }}" || exit 0
