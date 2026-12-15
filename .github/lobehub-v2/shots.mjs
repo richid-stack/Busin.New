@@ -1,5 +1,5 @@
 // Signs up a throwaway account in a local LobeHub v2 and screenshots its screens (desktop light, dark, phone).
-import { chromium } from 'playwright'
+import { chromium, devices } from 'playwright'
 import fs from 'node:fs'
 import { execSync } from 'node:child_process'
 
@@ -85,20 +85,87 @@ if (await box.count()) {
   await shot(page, '97-chat-sent')
 }
 
-// 7. dark mode
+// 7. interactions: menus, pickers, hover states (coordinates are css px at 1440x900)
+const tryStep = async (name, fn) => { try { await fn() ; await shot(page, name) } catch (e) { log('step failed', name, e.message.split('\n')[0]) } }
+const esc = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(400) }
+await go(page, '/', 'i00-home', 'load')
+await tryStep('i01-home-model-picker', async () => { await page.getByText('DeepSeek V4.1 Flash').first().click({ timeout: 5000 }) })
+await esc()
+await tryStep('i02-home-no-device', async () => { await page.getByText('No device').first().click({ timeout: 5000 }) })
+await esc()
+await tryStep('i03-home-plus-menu', async () => { await page.mouse.click(551, 476) })
+await esc()
+await tryStep('i04-account-menu', async () => { await page.mouse.click(70, 29) })
+await esc()
+await tryStep('i05-sidebar-search', async () => { await page.mouse.click(261, 29) })
+await esc()
+await tryStep('i06-ctrl-k', async () => { await page.keyboard.press('Control+k') })
+await esc()
+await tryStep('i07-slash-menu', async () => { const b = page.locator('[contenteditable="true"], textarea').first(); await b.click(); await page.keyboard.type('/') })
+await page.keyboard.press('Backspace'); await esc()
+await tryStep('i08-at-menu', async () => { await page.keyboard.type('@') })
+await page.keyboard.press('Backspace'); await esc()
+await tryStep('i09-agent-row-menu', async () => { await page.getByText('Lobe AI').first().click({ button: 'right', timeout: 5000 }) })
+await esc()
+await tryStep('i10-add-agent', async () => { await page.getByText('Add agent').first().click({ timeout: 5000 }) })
+await esc()
+await tryStep('i11-top-right-controls', async () => { await page.mouse.click(1411, 29) })
+await esc()
+await tryStep('i12-sidebar-collapsed', async () => { await page.mouse.click(236, 29) })
+await page.mouse.click(30, 29).catch(() => {})
+await go(page, '/agent/' + (hrefs.find(h => h.startsWith('/agent/')) || '').split('/')[2], 'i13-agent', 'load')
+await tryStep('i14-agent-switcher', async () => { await page.mouse.click(132, 29) })
+await esc()
+await tryStep('i15-agent-settings-gear', async () => { await page.mouse.click(261, 29) })
+await esc()
+await tryStep('i16-topic-menu', async () => { await page.mouse.click(385, 29) })
+await esc()
+await tryStep('i17-manual-dropdown', async () => { await page.getByText('Manual').first().click({ timeout: 5000 }) })
+await esc()
+await tryStep('i18-agent-model-picker', async () => { await page.getByText('DeepSeek V4.1 Flash').first().click({ timeout: 5000 }) })
+await esc()
+await tryStep('i19-workspace-panel-toggle', async () => { await page.mouse.click(1383, 29) })
+await esc()
+await go(page, '/marketplace/app', 'i20-marketplace-apps', 'load')
+await tryStep('i21-app-card-click', async () => { await page.getByText('Linear').first().click({ timeout: 5000 }) })
+await esc()
+await go(page, '/tasks', 'i22-tasks', 'load')
+await tryStep('i23-task-template-add', async () => { await page.getByText('Add task').first().click({ timeout: 5000 }) })
+await esc()
+await go(page, '/image', 'i24-generation', 'load')
+await tryStep('i25-generation-type-switch', async () => { await page.getByText('Image').nth(1).click({ timeout: 5000 }) })
+await esc()
+
+// 8. dark mode
 await page.emulateMedia({ colorScheme: 'dark' })
 await go(page, '/', '98-dark-home', 'load')
-await go(page, '/marketplace', '99-dark-marketplace')
-await go(page, '/settings', '99b-dark-settings')
+await go(page, '/marketplace/app', '99-dark-marketplace')
+await go(page, '/settings/profile', '99b-dark-settings')
+await go(page, '/agent/' + (hrefs.find(h => h.startsWith('/agent/')) || '').split('/')[2], '99c-dark-agent', 'load')
 
-// 8. phone
+// 9. phone: a real iPhone profile so LobeHub serves its mobile layout
 const state = await ctx.storageState()
-const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, storageState: state, colorScheme: 'light' })
+const ph = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, storageState: state, colorScheme: 'light' })
 const pp = await ph.newPage()
+const agentPath = '/agent/' + (hrefs.find(h => h.startsWith('/agent/')) || '').split('/')[2]
 await go(pp, '/', 'p0-phone-home', 'load')
-await go(pp, '/marketplace', 'p1-phone-marketplace')
-await go(pp, '/settings', 'p2-phone-settings')
-await go(pp, '/agent', 'p3-phone-agent')
+await go(pp, agentPath, 'p1-phone-agent', 'load')
+await go(pp, '/marketplace/app', 'p2-phone-marketplace', 'load')
+await go(pp, '/marketplace/agent', 'p3-phone-agents', 'load')
+await go(pp, '/settings/profile', 'p4-phone-settings', 'load')
+await go(pp, '/settings', 'p5-phone-settings-menu', 'load')
+await go(pp, '/tasks', 'p6-phone-tasks', 'load')
+await go(pp, '/resource', 'p7-phone-library', 'load')
+await go(pp, '/image', 'p8-phone-generation', 'load')
+await shot(pp, 'p9-phone-sizes', 'viewport ' + JSON.stringify(await pp.evaluate(() => [innerWidth, innerHeight, navigator.userAgent.slice(0, 60)])))
+await pp.goto(base + agentPath, { waitUntil: 'load' }).catch(() => {})
+await pp.waitForTimeout(2000)
+const pbox = pp.locator('[contenteditable="true"], textarea').first()
+if (await pbox.count()) { await pbox.click().catch(() => {}); await pp.keyboard.type('Hello'); await shot(pp, 'p10-phone-typed') }
+const dph = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, storageState: state, colorScheme: 'dark' })
+const dp = await dph.newPage()
+await go(dp, '/', 'p11-phone-dark-home', 'load')
+await go(dp, agentPath, 'p12-phone-dark-agent', 'load')
 
 fs.writeFileSync(`${out}/manifest.json`, JSON.stringify(manifest, null, 1))
 fs.writeFileSync(`${out}/page-errors.txt`, errors.slice(0, 80).join('\n'))
