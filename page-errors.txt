@@ -1,0 +1,16 @@
+CONSOLE Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+CONSOLE TRPCClientError: Failed to get onboarding full: Unauthorized
+    at e.from (http://localhost:3210/_spa/assets/app-QN3QwfUF.js:121:8130)
+    at http://localhost:3210/_spa/assets/app-QN3QwfUF.js:121:147
+CONSOLE TRPCClientError: Failed to get onboarding full: Unauthorized
+    at e.from (http://localhost:3210/_spa/assets/app-QN3QwfUF.js:121:8130)
+    at http://localhost:3210/_spa/assets/app-QN3QwfUF.js:121:147
+CONSOLE TRPCClientError: Failed to fetch
+    at e.from (http://localhost:3210/_spa/assets/app-QN3QwfUF.js:121:8194)
+    at http://localhost:3210/_spa/assets/app-QN3QwfUF.js:121:14817
+CONSOLE Failed to load resource: the server responded with a status of 401 (Unauthorized)
+CONSOLE [summaryTopicTitle] failed to generate a title: TRPCClientError: InvalidProviderAPIKey
+    at e.from (http://localhost:3210/_spa/assets/app-QN3QwfUF.js:121:8130)
+    at http://localhost:3210/_spa/asse
+CONSOLE Failed to load resource: the server responded with a status of 401 (Unauthorized)
+CONSOLE Failed to load resource: the server responded with a status of 401 (Unauthorized)

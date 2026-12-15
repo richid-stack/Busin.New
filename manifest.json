@@ -1,0 +1,611 @@
+[
+ {
+  "name": "00-signin",
+  "url": "/signin",
+  "title": "Sign in",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "01-signup",
+  "url": "/signup",
+  "title": "Create account",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "02-onboarding-welcome",
+  "url": "/onboarding",
+  "title": "LobeHub · Agent teammates that grow with you",
+  "h": "H",
+  "note": ""
+ },
+ {
+  "name": "03-onboarding-step2",
+  "url": "/onboarding?step=2",
+  "title": "LobeHub · Agent teammates that grow with you",
+  "h": "Which language should we use to communicate?",
+  "note": ""
+ },
+ {
+  "name": "04-home",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "05-home-settled",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "10-agent",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "11-marketplace",
+  "url": "/marketplace/app",
+  "title": "Apps · LobeHub",
+  "h": "Apps",
+  "note": ""
+ },
+ {
+  "name": "12-marketplace_agent",
+  "url": "/marketplace/agent",
+  "title": "Marketplace · Agents · LobeHub",
+  "h": "Agents",
+  "note": ""
+ },
+ {
+  "name": "13-marketplace_model",
+  "url": "/marketplace/model",
+  "title": "Marketplace · Models · LobeHub",
+  "h": "chatgpt-4o-latest",
+  "note": ""
+ },
+ {
+  "name": "14-marketplace_provider",
+  "url": "/marketplace/provider",
+  "title": "Marketplace · Providers · LobeHub",
+  "h": "Share your creation on LobeHub Marketplace today",
+  "note": ""
+ },
+ {
+  "name": "15-marketplace_mcp",
+  "url": "/marketplace/mcp",
+  "title": "Marketplace · MCP servers · LobeHub",
+  "h": "MCP servers",
+  "note": ""
+ },
+ {
+  "name": "16-marketplace_skill",
+  "url": "/marketplace/skill",
+  "title": "Marketplace · Skills · LobeHub",
+  "h": "Skills",
+  "note": ""
+ },
+ {
+  "name": "17-image",
+  "url": "/image",
+  "title": "Image · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "18-video",
+  "url": "/video",
+  "title": "Video · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "19-music",
+  "url": "/music",
+  "title": "Music · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "20-memory",
+  "url": "/settings/memory/overview",
+  "title": "Memory · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "21-resource",
+  "url": "/resource",
+  "title": "Library · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "22-page",
+  "url": "/resource",
+  "title": "Library · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "23-tasks",
+  "url": "/tasks",
+  "title": "Tasks · LobeHub",
+  "h": "What should we tackle today?",
+  "note": ""
+ },
+ {
+  "name": "24-projects",
+  "url": "/projects",
+  "title": "Projects · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "25-dashboard",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "26-settings",
+  "url": "/settings/profile",
+  "title": "My account · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "27-settings_profile",
+  "url": "/settings/profile",
+  "title": "My account · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "28-settings_appearance",
+  "url": "/settings/appearance",
+  "title": "Appearance · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "29-settings_conversation",
+  "url": "/settings/conversation",
+  "title": "Conversation · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "30-settings_provider",
+  "url": "/settings/provider/all",
+  "title": "Provider · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "31-settings_service_model",
+  "url": "/settings/service-model",
+  "title": "Service model · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "32-settings_skill",
+  "url": "/marketplace/skill/installed",
+  "title": "Installed skills · LobeHub",
+  "h": "Skills",
+  "note": ""
+ },
+ {
+  "name": "33-settings_mcp",
+  "url": "/settings/mcp",
+  "title": "MCP servers · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "34-settings_memory",
+  "url": "/settings/memory",
+  "title": "My account · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "35-settings_stats",
+  "url": "/settings/stats",
+  "title": "Statistics · LobeHub",
+  "h": "Agents",
+  "note": ""
+ },
+ {
+  "name": "36-settings_about",
+  "url": "/settings/about",
+  "title": "About · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "37-settings_advanced",
+  "url": "/settings/profile",
+  "title": "My account · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "38-settings_security",
+  "url": "/settings/profile",
+  "title": "My account · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "39-settings_hotkey",
+  "url": "/settings/hotkey",
+  "title": "Hotkeys · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "40-settings_storage",
+  "url": "/settings/storage",
+  "title": "Storage · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "41-settings_apikey",
+  "url": "/settings/apikey",
+  "title": "Settings · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "42-settings_labs",
+  "url": "/settings/labs",
+  "title": "Labs · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "43-settings_notification",
+  "url": "/settings/notification",
+  "title": "Settings · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "44-settings_automations",
+  "url": "/settings/automations",
+  "title": "Settings · LobeHub",
+  "h": "404",
+  "note": ""
+ },
+ {
+  "name": "45-settings_connector",
+  "url": "/marketplace/connector/installed",
+  "title": "Connectors · LobeHub",
+  "h": "Connectors",
+  "note": ""
+ },
+ {
+  "name": "46-root",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "47-marketplace_app",
+  "url": "/marketplace/app",
+  "title": "Apps · LobeHub",
+  "h": "Apps",
+  "note": ""
+ },
+ {
+  "name": "48-agent_agt_sIjMGlk8xwLr",
+  "url": "/agent/agt_sIjMGlk8xwLr",
+  "title": "Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "95-chat-before",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "96-chat-typed",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "97-chat-sent",
+  "url": "/agent/agt_sIjMGlk8xwLr/tpc_tfadWq2M971K",
+  "title": "Hello, what can you do? · Lobe AI · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i00-home",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i01-home-model-picker",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i02-home-no-device",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i03-home-plus-menu",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i04-account-menu",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i05-sidebar-search",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i06-ctrl-k",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i07-slash-menu",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i08-at-menu",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i09-agent-row-menu",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i10-add-agent",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i11-top-right-controls",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i12-sidebar-collapsed",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "i13-agent",
+  "url": "/agent/agt_sIjMGlk8xwLr",
+  "title": "Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "i14-agent-switcher",
+  "url": "/agent/agt_sIjMGlk8xwLr",
+  "title": "Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "i15-agent-settings-gear",
+  "url": "/agent/agt_sIjMGlk8xwLr/profile",
+  "title": "Agent profile · Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "i16-topic-menu",
+  "url": "/agent/agt_sIjMGlk8xwLr/profile",
+  "title": "Agent profile · Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "i19-workspace-panel-toggle",
+  "url": "/agent/agt_sIjMGlk8xwLr/profile",
+  "title": "Agent profile · Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "i20-marketplace-apps",
+  "url": "/marketplace/app",
+  "title": "Apps · LobeHub",
+  "h": "Apps",
+  "note": ""
+ },
+ {
+  "name": "i22-tasks",
+  "url": "/tasks",
+  "title": "Tasks · LobeHub",
+  "h": "What should we tackle today?",
+  "note": ""
+ },
+ {
+  "name": "i24-generation",
+  "url": "/image",
+  "title": "Image · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "i25-generation-type-switch",
+  "url": "/image",
+  "title": "Image · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "98-dark-home",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "Good evening, Lab User.",
+  "note": ""
+ },
+ {
+  "name": "99-dark-marketplace",
+  "url": "/marketplace/app",
+  "title": "Apps · LobeHub",
+  "h": "Apps",
+  "note": ""
+ },
+ {
+  "name": "99b-dark-settings",
+  "url": "/settings/profile",
+  "title": "My account · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "99c-dark-agent",
+  "url": "/agent/agt_sIjMGlk8xwLr",
+  "title": "Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p0-phone-home",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p1-phone-agent",
+  "url": "/agent/agt_sIjMGlk8xwLr",
+  "title": "Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p2-phone-marketplace",
+  "url": "/marketplace/app",
+  "title": "Apps · LobeHub",
+  "h": "Apps",
+  "note": ""
+ },
+ {
+  "name": "p3-phone-agents",
+  "url": "/marketplace/agent",
+  "title": "Marketplace · Agents · LobeHub",
+  "h": "Agents",
+  "note": ""
+ },
+ {
+  "name": "p4-phone-settings",
+  "url": "/settings/profile",
+  "title": "My account · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p5-phone-settings-menu",
+  "url": "/settings",
+  "title": "Settings · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p6-phone-tasks",
+  "url": "/tasks",
+  "title": "Tasks · LobeHub",
+  "h": "What should we tackle today?",
+  "note": ""
+ },
+ {
+  "name": "p7-phone-library",
+  "url": "/resource",
+  "title": "Library · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p8-phone-generation",
+  "url": "/image",
+  "title": "Image · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p9-phone-sizes",
+  "url": "/image",
+  "title": "Image · LobeHub",
+  "h": "",
+  "note": "viewport [390,664,\"Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) Apple\"]"
+ },
+ {
+  "name": "p10-phone-typed",
+  "url": "/agent/agt_sIjMGlk8xwLr",
+  "title": "Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p11-phone-dark-home",
+  "url": "/",
+  "title": "Home · LobeHub",
+  "h": "",
+  "note": ""
+ },
+ {
+  "name": "p12-phone-dark-agent",
+  "url": "/agent/agt_sIjMGlk8xwLr",
+  "title": "Lobe AI · LobeHub",
+  "h": "",
+  "note": ""
+ }
+]

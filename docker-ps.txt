@@ -1,0 +1,4 @@
+CONTAINER ID   IMAGE                           COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+2588709d5e37   lobehub/lobehub                 "/bin/node /app/star…"   5 minutes ago   Up 5 minutes   0.0.0.0:3210->3210/tcp, [::]:3210->3210/tcp   app
+19f6f02321ef   redis:7-alpine                  "docker-entrypoint.s…"   5 minutes ago   Up 5 minutes   6379/tcp                                      lh-redis
+124fad688c39   paradedb/paradedb:latest-pg17   "docker-entrypoint.s…"   5 minutes ago   Up 5 minutes   5432/tcp                                      lh-pg

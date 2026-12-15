@@ -1,0 +1,60 @@
+✓ Running next.config took 0.8ms
+[Upstash QStash] client token is not set. Either pass a token or set QSTASH_TOKEN env variable.
+QStash token is required for Upstash Workflow!
+
+To fix this:
+1. Get your token from the Upstash Console (https://console.upstash.com/qstash)
+2. Initialize the workflow client with:
+
+   const client = new Client({
+     token: '<YOUR_QSTASH_TOKEN>'
+   });
+[Upstash QStash] client token is not set. Either pass a token or set QSTASH_TOKEN env variable.
+[GatewayService] Started successfully
+✅ Gateway: Started successfully.
+Error in tRPC handler (lambda) on path: market.agent.getOnboardingFull, type: query
+Error [TRPCError]: Failed to get onboarding full: Unauthorized
+  code: 'INTERNAL_SERVER_ERROR',
+  [cause]: Error: Failed to get onboarding full: Unauthorized
+      at <unknown> (.next/server/chunks/_0z5plqc._.js:1:188506)
+      at async d.middlewares (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:1:4048)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+}
+Error in tRPC handler (lambda) on path: market.agent.getOnboardingFull, type: query
+Error [TRPCError]: Failed to get onboarding full: Unauthorized
+  code: 'INTERNAL_SERVER_ERROR',
+  [cause]: Error: Failed to get onboarding full: Unauthorized
+      at <unknown> (.next/server/chunks/_0z5plqc._.js:1:188506)
+      at async d.middlewares (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:1:4048)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+}
+Failed to retrieve memory for topic: { error: undefined, errorType: 'InvalidProviderAPIKey' }
+{ error: undefined, errorType: 'InvalidProviderAPIKey' }
+Route: [lobebase] InvalidProviderAPIKey: { error: undefined, errorType: 'InvalidProviderAPIKey' }
+{ error: undefined, errorType: 'InvalidProviderAPIKey' }
+Error in tRPC handler (lambda) on path: market.agent.getOnboardingFull, type: query
+Error [TRPCError]: Failed to get onboarding full: Unauthorized
+  code: 'INTERNAL_SERVER_ERROR',
+  [cause]: Error: Failed to get onboarding full: Unauthorized
+      at <unknown> (.next/server/chunks/_0z5plqc._.js:1:188506)
+      at async d.middlewares (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:1:4048)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+      at async y (.next/server/chunks/0vqp_@trpc_server_dist_1oln4vq._.js:4:68)
+}

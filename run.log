@@ -1,0 +1,95 @@
+shot 00-signin /signin | Sign in | 
+shot 01-signup /signup | Create account | 
+sign-up api 200 {"token":"zzzLIuT2efH4CrMB0B5YSkrEihEsnsdp","user":{"name":"Lab User","email":"lab.user@example.com","emailVerified":false,"image":null,"createdAt":"2026-12-15T03:21:41.817Z","updatedAt":"2026-12-15T0
+shot 02-onboarding-welcome /onboarding | LobeHub · Agent teammates that grow with you | H
+shot 03-onboarding-step2 /onboarding?step=2 | LobeHub · Agent teammates that grow with you | Which language should we use to communicate?
+UPDATE 1
+shot 04-home / | Home · LobeHub | Good evening, Lab User.
+shot 05-home-settled / | Home · LobeHub | Good evening, Lab User.
+sidebar links ["/","/tasks","/resource","/image","/marketplace/app","/agent/agt_sIjMGlk8xwLr","/settings"]
+shot 10-agent / | Home · LobeHub | Good evening, Lab User.
+shot 11-marketplace /marketplace/app | Apps · LobeHub | Apps
+shot 12-marketplace_agent /marketplace/agent | Marketplace · Agents · LobeHub | Agents
+shot 13-marketplace_model /marketplace/model | Marketplace · Models · LobeHub | chatgpt-4o-latest
+shot 14-marketplace_provider /marketplace/provider | Marketplace · Providers · LobeHub | Share your creation on LobeHub Marketplace today
+shot 15-marketplace_mcp /marketplace/mcp | Marketplace · MCP servers · LobeHub | MCP servers
+shot 16-marketplace_skill /marketplace/skill | Marketplace · Skills · LobeHub | Skills
+shot 17-image /image | Image · LobeHub | 
+shot 18-video /video | Video · LobeHub | 
+shot 19-music /music | Music · LobeHub | 
+shot 20-memory /settings/memory/overview | Memory · LobeHub | 
+shot 21-resource /resource | Library · LobeHub | 
+shot 22-page /resource | Library · LobeHub | 
+shot 23-tasks /tasks | Tasks · LobeHub | What should we tackle today?
+shot 24-projects /projects | Projects · LobeHub | 
+shot 25-dashboard / | Home · LobeHub | Good evening, Lab User.
+shot 26-settings /settings/profile | My account · LobeHub | 
+shot 27-settings_profile /settings/profile | My account · LobeHub | 
+shot 28-settings_appearance /settings/appearance | Appearance · LobeHub | 
+shot 29-settings_conversation /settings/conversation | Conversation · LobeHub | 
+shot 30-settings_provider /settings/provider/all | Provider · LobeHub | 
+shot 31-settings_service_model /settings/service-model | Service model · LobeHub | 
+shot 32-settings_skill /marketplace/skill/installed | Installed skills · LobeHub | Skills
+shot 33-settings_mcp /settings/mcp | MCP servers · LobeHub | 
+shot 34-settings_memory /settings/memory | My account · LobeHub | 
+shot 35-settings_stats /settings/stats | Statistics · LobeHub | Agents
+shot 36-settings_about /settings/about | About · LobeHub | 
+shot 37-settings_advanced /settings/profile | My account · LobeHub | 
+shot 38-settings_security /settings/profile | My account · LobeHub | 
+shot 39-settings_hotkey /settings/hotkey | Hotkeys · LobeHub | 
+shot 40-settings_storage /settings/storage | Storage · LobeHub | 
+shot 41-settings_apikey /settings/apikey | Settings · LobeHub | 
+shot 42-settings_labs /settings/labs | Labs · LobeHub | 
+shot 43-settings_notification /settings/notification | Settings · LobeHub | 
+shot 44-settings_automations /settings/automations | Settings · LobeHub | 404
+shot 45-settings_connector /marketplace/connector/installed | Connectors · LobeHub | Connectors
+shot 46-root / | Home · LobeHub | Good evening, Lab User.
+shot 47-marketplace_app /marketplace/app | Apps · LobeHub | Apps
+shot 48-agent_agt_sIjMGlk8xwLr /agent/agt_sIjMGlk8xwLr | Lobe AI · LobeHub | 
+shot 95-chat-before / | Home · LobeHub | Good evening, Lab User.
+shot 96-chat-typed / | Home · LobeHub | Good evening, Lab User.
+shot 97-chat-sent /agent/agt_sIjMGlk8xwLr/tpc_tfadWq2M971K | Hello, what can you do? · Lobe AI · LobeHub | Good evening, Lab User.
+shot i00-home / | Home · LobeHub | Good evening, Lab User.
+shot i01-home-model-picker / | Home · LobeHub | Good evening, Lab User.
+shot i02-home-no-device / | Home · LobeHub | Good evening, Lab User.
+shot i03-home-plus-menu / | Home · LobeHub | Good evening, Lab User.
+shot i04-account-menu / | Home · LobeHub | Good evening, Lab User.
+shot i05-sidebar-search / | Home · LobeHub | Good evening, Lab User.
+shot i06-ctrl-k / | Home · LobeHub | Good evening, Lab User.
+shot i07-slash-menu / | Home · LobeHub | Good evening, Lab User.
+shot i08-at-menu / | Home · LobeHub | Good evening, Lab User.
+shot i09-agent-row-menu / | Home · LobeHub | Good evening, Lab User.
+shot i10-add-agent / | Home · LobeHub | Good evening, Lab User.
+shot i11-top-right-controls / | Home · LobeHub | Good evening, Lab User.
+shot i12-sidebar-collapsed / | Home · LobeHub | Good evening, Lab User.
+shot i13-agent /agent/agt_sIjMGlk8xwLr | Lobe AI · LobeHub | 
+shot i14-agent-switcher /agent/agt_sIjMGlk8xwLr | Lobe AI · LobeHub | 
+shot i15-agent-settings-gear /agent/agt_sIjMGlk8xwLr/profile | Agent profile · Lobe AI · LobeHub | 
+shot i16-topic-menu /agent/agt_sIjMGlk8xwLr/profile | Agent profile · Lobe AI · LobeHub | 
+step failed i17-manual-dropdown locator.click: Timeout 5000ms exceeded.
+step failed i18-agent-model-picker locator.click: Timeout 5000ms exceeded.
+shot i19-workspace-panel-toggle /agent/agt_sIjMGlk8xwLr/profile | Agent profile · Lobe AI · LobeHub | 
+shot i20-marketplace-apps /marketplace/app | Apps · LobeHub | Apps
+step failed i21-app-card-click locator.click: Timeout 5000ms exceeded.
+shot i22-tasks /tasks | Tasks · LobeHub | What should we tackle today?
+step failed i23-task-template-add locator.click: Timeout 5000ms exceeded.
+shot i24-generation /image | Image · LobeHub | 
+shot i25-generation-type-switch /image | Image · LobeHub | 
+shot 98-dark-home / | Home · LobeHub | Good evening, Lab User.
+shot 99-dark-marketplace /marketplace/app | Apps · LobeHub | Apps
+shot 99b-dark-settings /settings/profile | My account · LobeHub | 
+shot 99c-dark-agent /agent/agt_sIjMGlk8xwLr | Lobe AI · LobeHub | 
+shot p0-phone-home / | Home · LobeHub | 
+shot p1-phone-agent /agent/agt_sIjMGlk8xwLr | Lobe AI · LobeHub | 
+shot p2-phone-marketplace /marketplace/app | Apps · LobeHub | Apps
+shot p3-phone-agents /marketplace/agent | Marketplace · Agents · LobeHub | Agents
+shot p4-phone-settings /settings/profile | My account · LobeHub | 
+shot p5-phone-settings-menu /settings | Settings · LobeHub | 
+shot p6-phone-tasks /tasks | Tasks · LobeHub | What should we tackle today?
+shot p7-phone-library /resource | Library · LobeHub | 
+shot p8-phone-generation /image | Image · LobeHub | 
+shot p9-phone-sizes /image | Image · LobeHub | 
+shot p10-phone-typed /agent/agt_sIjMGlk8xwLr | Lobe AI · LobeHub | 
+shot p11-phone-dark-home / | Home · LobeHub | 
+shot p12-phone-dark-agent /agent/agt_sIjMGlk8xwLr | Lobe AI · LobeHub | 
+done, 87 shots, 8 page errors
