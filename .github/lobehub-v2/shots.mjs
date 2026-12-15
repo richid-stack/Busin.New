@@ -1,6 +1,7 @@
 // Signs up a throwaway account in a local LobeHub v2 and screenshots its screens (desktop light, dark, phone).
 import { chromium } from 'playwright'
 import fs from 'node:fs'
+import { execSync } from 'node:child_process'
 
 const base = process.argv[2] || 'http://localhost:3210'
 const out = '/tmp/pw/shots'
@@ -46,23 +47,24 @@ if (r.status() >= 400 || r.status() === 0) {
   log('sign-in api', s ? s.status() : 'none')
 }
 
-// 3. the app
-await go(page, '/', '02-home', 'load')
-if (/signin|signup|onboarding/.test(page.url())) log('landed on', page.url())
-// try to get past any welcome steps
-for (let i = 0; i < 4; i++) {
-  const btn = page.getByRole('button', { name: /skip|later|continue|start|get started|next|done/i }).first()
-  if (await btn.count()) { await btn.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(1500) } else break
-}
-await shot(page, '03-home-after-welcome')
+// 3. the welcome flow (new accounts land here first), then mark it finished and enter the app
+await go(page, '/', '02-onboarding-welcome', 'load')
+const start = page.getByRole('button', { name: /get started/i }).first()
+if (await start.count()) { await start.click({ timeout: 5000 }).catch(() => {}); await shot(page, '03-onboarding-step2') }
+try {
+  execSync(`docker exec lh-pg psql -U postgres -d lobechat -c "UPDATE users SET onboarding='{\\"version\\":1,\\"finishedAt\\":\\"2026-12-15T00:00:00.000Z\\"}'::jsonb, is_onboarded=true"`, { stdio: 'inherit' })
+} catch (e) { log('db update failed', e.message.split('\n')[0]) }
+await go(page, '/', '04-home', 'load')
+await page.waitForTimeout(2500)
+await shot(page, '05-home-settled')
 
 // 4. links found in the sidebar
-const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/"]')].map(a => a.getAttribute('href')))].filter(h => h && !h.startsWith('/api') && h.length < 60)).catch(() => [])
+const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/"]')].map(a => a.getAttribute('href')))].filter(h => h && !h.startsWith('/api') && h.length < 70)).catch(() => [])
 log('sidebar links', JSON.stringify(hrefs))
 
 // 5. known routes plus discovered links
-const routes = ['/agent', '/community', '/community/agent', '/community/mcp', '/community/model', '/community/provider', '/image', '/video', '/music', '/memory', '/resource', '/page', '/tasks', '/task', '/projects', '/dashboard',
-  '/settings', '/settings/profile', '/settings/appearance', '/settings/provider', '/settings/provider/all', '/settings/chat-appearance', '/settings/agent', '/settings/tts', '/settings/storage', '/settings/skill', '/settings/stats', '/settings/about', '/settings/advanced', '/settings/security', '/settings/proxy', '/settings/hotkey', '/settings/memory', '/settings/system-agent', '/settings/common', '/settings/usage']
+const routes = ['/agent', '/marketplace', '/marketplace/agent', '/marketplace/model', '/marketplace/provider', '/marketplace/mcp', '/marketplace/skill', '/image', '/video', '/music', '/memory', '/resource', '/page', '/tasks', '/projects', '/dashboard',
+  '/settings', '/settings/profile', '/settings/appearance', '/settings/conversation', '/settings/provider', '/settings/service-model', '/settings/skill', '/settings/mcp', '/settings/memory', '/settings/stats', '/settings/about', '/settings/advanced', '/settings/security', '/settings/hotkey', '/settings/storage', '/settings/apikey', '/settings/labs', '/settings/notification', '/settings/automations', '/settings/connector']
 const seen = new Set()
 let n = 10
 for (const p of [...routes, ...hrefs]) {
@@ -86,7 +88,7 @@ if (await box.count()) {
 // 7. dark mode
 await page.emulateMedia({ colorScheme: 'dark' })
 await go(page, '/', '98-dark-home', 'load')
-await go(page, '/community', '99-dark-community')
+await go(page, '/marketplace', '99-dark-marketplace')
 await go(page, '/settings', '99b-dark-settings')
 
 // 8. phone
@@ -94,7 +96,7 @@ const state = await ctx.storageState()
 const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, storageState: state, colorScheme: 'light' })
 const pp = await ph.newPage()
 await go(pp, '/', 'p0-phone-home', 'load')
-await go(pp, '/community', 'p1-phone-community')
+await go(pp, '/marketplace', 'p1-phone-marketplace')
 await go(pp, '/settings', 'p2-phone-settings')
 await go(pp, '/agent', 'p3-phone-agent')
 
