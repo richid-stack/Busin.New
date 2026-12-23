@@ -1,0 +1,61 @@
+name: advert-render
+on:
+  push:
+    branches: [ad/reef-advert]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+      - run: pip install -q bpy==5.3.1
+      - name: Fetch the app recordings
+        run: |
+          git fetch -q --depth=1 origin phase9/landing-copy
+          mkdir media
+          for v in project-build specialist-work automation-run ad-main; do git show FETCH_HEAD:landing/media/video/$v.mp4 > media/$v.mp4; done
+      - name: Render this shard
+        run: |
+          mkdir run && cd run
+          python ../advert/prep.py ../media
+          python ../advert/ad.py -- ${{ matrix.shard }} 20 | grep '^DONE'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.shard }}
+          path: run/frames
+          retention-days: 3
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q numpy
+      - name: Encode
+        run: |
+          test "$(ls frames | wc -l)" = 840
+          python advert/audio.py
+          ffmpeg -v error -framerate 24 -i frames/%04d.jpg -i audio.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart openlobs-advert.mp4
+      - name: Publish the video to the ad/renders branch
+        run: |
+          mkdir out && cp openlobs-advert.mp4 out/ && cd out
+          git init -q -b ad/renders
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Advert render from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ad/renders
