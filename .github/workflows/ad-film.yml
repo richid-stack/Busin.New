@@ -1,0 +1,45 @@
+name: ad-film
+# Films the real app building the bakery site with the repository's own model and photo keys, for the advert. Test emulators for sign-in.
+on:
+  push:
+    branches: [ad/film]
+permissions:
+  contents: write
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NUXT_UI_PRO_LICENSE: ${{ secrets.NUXT_UI_PRO_LICENSE }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      FILM_SCENES: project
+      LIVE_MODELS: google/gemini-3.8-flash,google/gemini-3.5-flash,google/gemini-3.1-flash-lite
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Point the app at the emulators (not committed back)
+        run: |
+          cat > firebase-applet-config.json <<'JSON'
+          { "projectId": "demo-openlobs", "apiKey": "demo", "authDomain": "demo-openlobs.firebaseapp.com", "firestoreDatabaseId": "(default)", "appId": "demo" }
+          JSON
+      - run: npx --yes firebase-tools@15 emulators:exec --only auth,firestore --project demo-openlobs --config firebase.emulator.json "node scripts/landing-films.cjs"
+      - name: Save the recordings to the ad/films branch
+        if: always()
+        run: |
+          mkdir -p films /tmp/films && cp -r films/. /tmp/films/
+          cd /tmp/films && git init -q -b ad/films && git config user.name "ad-film" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Advert recordings from run ${{ github.run_id }}" || exit 0
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ad/films

@@ -207,18 +207,19 @@ class Film {
   }
 }
 
-const PROJECT_PROMPT = "Build a one-page website for Akosua's Bakery in Osu, Accra. Warm cream background and a serif headline that says \"Bread that tastes like home.\" Show sugar bread, butter loaf and tea bread with prices in GHS, and an \"Order for tomorrow\" button. Make it a project: one index.html with the styles inside a <style> tag and the script inside a <script> tag, plus a short README.md."
+const PROJECT_PROMPT = "Design a premium website for Akosua's Bakery in Osu, Accra, at the level of a top design studio. Find real photos of bread and pastries and use them big. A full-screen photo hero with the headline \"Bread that tastes like home.\", a menu of six items as photo cards with GHS prices, the story of the bakery, opening hours, and a working \"Order for tomorrow\" basket that adds up the total. Elegant serif headlines, deep crust-brown and gold, lots of space, smooth hover and scroll effects, great on phones. Make it a project: index.html with inline CSS and JS, plus a short README.md."
 const SPECIALIST_PROMPTS = [
   'This is a research job. Use your researcher agent Chameleon. It has to search the web and read each app’s own pricing page before it answers. Compare the three best invoicing apps for a small shop in Ghana, give each price with its link, and tell me which is cheapest.',
   'Use your researcher agent Chameleon for this. It must search the web for each app’s pricing page first. Which invoicing app is cheapest for a small shop in Ghana? Name three and give each price with its link.'
 ]
 
 async function projectScene(browser) {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  let good = 0
+  for (let attempt = 0; attempt < 5 && good < 3; attempt++) {
     const m = await pickModel()
     if (!m) { note('[project] no model had room'); return false }
     note(`[project] attempt ${attempt + 1} with ${m}`)
-    await clearChats(); const f = new Film('project'); const page = await f.open(browser, m)
+    await clearChats(); const f = new Film('project-' + (good + 1)); const page = await f.open(browser, m)
     await f.start(); await sleep(1200)
     f.mark('start')
     await f.click(page.locator('textarea').first(), 800)
@@ -248,14 +249,16 @@ async function projectScene(browser) {
       await sleep(1400)
     } catch (e) { note(`[project] preview: ${redact(e.message).slice(0, 140)}`) }
     if (!previewOk) { note(`[project] ${m} built a page the preview cannot show, next`); await f.stop(false); continue }
+    try { fs.writeFileSync(`${OUT}/site-${good + 1}.html`, await page.frameLocator('iframe[title^="Preview of"]').locator('html').evaluate(el => '<!doctype html>\n' + el.outerHTML)) } catch (e) { note(`[project] could not save the page: ${redact(e.message).slice(0, 100)}`) }
     try { await f.click(page.getByRole('tab', { name: /^Code$/ }), 700); f.mark('code'); await sleep(2600); await f.shot('code') } catch (e) { note(`[project] code tab: ${redact(e.message).slice(0, 100)}`) }
     try { await f.click(page.getByRole('tab', { name: 'Preview' }), 700); await sleep(2200) } catch {}
     f.mark('end')
     const dur = await f.stop()
-    notes.scenes.project = { model: m, seconds: dur, marks: f.marks, filesCreated: created }
-    return true
+    good++
+    notes.scenes['project-' + good] = { model: m, seconds: dur, marks: f.marks, filesCreated: created }
+    save()
   }
-  return false
+  return good > 0
 }
 
 async function specialistScene(browser) {
