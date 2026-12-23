@@ -23,11 +23,11 @@ jobs:
         run: |
           git fetch -q --depth=1 origin phase9/landing-copy
           mkdir media
-          for v in project-build specialist-work automation-run ad-main; do git show FETCH_HEAD:landing/media/video/$v.mp4 > media/$v.mp4; done
+          for v in specialist-work automation-run ad-main reef-tour feature-tasks feature-integrations feature-agents-reef bridge-install; do git show FETCH_HEAD:landing/media/video/$v.mp4 > media/$v.mp4; done
       - name: Render this shard
         run: |
           mkdir run && cd run
-          python ../advert/prep.py ../media
+          python ../advert/prep.py ../media ../advert/films
           python ../advert/ad.py -- ${{ matrix.shard }} 20 | grep '^DONE'
       - uses: actions/upload-artifact@v4
         with:
@@ -49,7 +49,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q numpy
       - name: Encode
         run: |
-          test "$(ls frames | wc -l)" = 840
+          test "$(ls frames | wc -l)" = "$(cd advert && python -c 'import timeline; print(timeline.TOTAL)')"
           python advert/audio.py
           ffmpeg -v error -framerate 24 -i frames/%04d.jpg -i audio.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart openlobs-advert.mp4
       - name: Publish the video to the ad/renders branch

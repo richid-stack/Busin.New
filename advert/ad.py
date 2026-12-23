@@ -136,10 +136,10 @@ def card(who,t,m,tm,wm):
     text(who,.17,wm,(-wdt/2+.28,-.11,.24),g,FM,'LEFT'); text(t,.245,tm,(-wdt/2+.28,-.11,-.12),g,FB,'LEFT')
     return g
 CARDS=[ # object, resting place, tilt, arrival frame
- (card('Akosua','Build my website?',card_m,ink,ink),(-.62,0,1.95),.10,6),
- (card('Kwame','Cheapest invoicing app?',dark_m,white,sky),(.66,.3,.95),-.11,22),
- (card('Ama','Send the morning brief.',hot_m,ink,ink),(-.66,-.1,-.05),.07,38),
- (card('Yaw','Loan slides today!',card_m,ink,ink),(.62,-.2,-1.05),-.08,54),
+ (card('Akosua','Build my website?',card_m,ink,ink),(-.62,0,1.95),.10,3),
+ (card('Kwame','Cheapest invoicing app?',dark_m,white,sky),(.66,.3,.95),-.11,13),
+ (card('Ama','Send the morning brief.',hot_m,ink,ink),(-.66,-.1,-.05),.07,23),
+ (card('Yaw','Loan slides today!',card_m,ink,ink),(.62,-.2,-1.05),-.08,33),
 ]
 
 # ---------- headlines ----------
@@ -148,12 +148,7 @@ def headline(t,sub=None,size=.50):
     text(t,size,white,(0,0,0),g)
     if sub: text(sub,.23,sky,(0,0,-size*.62*lines-.22),g,FM)
     return g
-HEADS=[(8,120,headline('Too much for\none person?'),3.15),
-       (124,204,headline('Just tell\nOpenLobs.'),3.15),
-       (208,360,headline('It builds it.','Real recording: a bakery website'),3.05),
-       (364,480,headline('It researches.','Answers come back with links'),3.05),
-       (484,588,headline('It runs your\nroutines.','On a canvas you can read'),3.2),
-       (592,696,headline('It asks before\nit acts.','You approve. Then it runs.'),3.2)]
+HEADS=[(sc['a']+(6 if sc['a']==0 else 4),sc['b'],headline(sc['head'],sc['sub']),3.2) for sc in SCENES if sc['head']]
 
 # ---------- the single request ----------
 pill=empty('pill')
@@ -173,12 +168,37 @@ tx=n.nodes.new('ShaderNodeTexImage'); em=n.nodes.new('ShaderNodeEmission')
 n.links.new(tx.outputs[0],em.inputs['Color']); n.links.new(em.outputs[0],n.nodes['Material Output'].inputs[0])
 bpy.ops.mesh.primitive_plane_add(size=1); glassp=bpy.context.object; glassp.parent=screen
 glassp.rotation_euler=(math.pi/2,0,0); glassp.location=(0,-.1,0); glassp.data.materials.append(sm)
-def size_of(c):
-    asp=c[2]/c[3]; wd=min(4.45,4.15*asp); return wd,wd/asp
-for i,seg in enumerate(SEGMENTS):
-    wd,ht=size_of(seg[5]); frames[i]=rbox(wd+.14,ht+.14,.16,.12,frame_m,parent=bezel)
+def size_of(asp):
+    wd=min(4.45,4.25*asp); return wd,wd/asp
+ASPECT={}
+def aspect(path):
+    if path not in ASPECT:
+        im=bpy.data.images.load(path); ASPECT[path]=im.size[0]/im.size[1]; bpy.data.images.remove(im)
+    return ASPECT[path]
+unit=rbox(1,1,.16,.035,frame_m,parent=bezel)   # the bezel, rebuilt when the shape changes
+last=[None]
+def bezel_to(wd,ht):
+    global unit
+    key=(round(wd,2),round(ht,2))
+    if last[0]==key: return
+    last[0]=key; me=unit.data; bpy.data.objects.remove(unit); bpy.data.meshes.remove(me)
+    unit=rbox(wd+.14,ht+.14,.16,.12,frame_m,parent=bezel)
 
 okpill=empty('ok'); rbox(2.5,.72,.18,.36,mat('#22C55E',.25,emit=.9),parent=okpill); text('Approved',.34,white,(0,-.12,0),okpill)
+
+# ---------- install, typed out (the commands in the README) ----------
+term=empty('term')
+rbox(4.4,3.5,.2,.22,mat('#0A1524',.25,coat=.8),parent=term)
+for i,c_ in enumerate(('#FF5F57','#FEBC2E','#28C840')): ico(.075,(-1.92+i*.23,-.13,1.47),flat(c_),term,2)
+text('Terminal',.17,sky,(0,-.13,1.47),term,FM)
+LINES=['git clone https://github.com/\n   richid-stack/Busin.New','npm install','add your model key to .env','gcloud auth application-\n   default login','npm run dev']
+rows=[]; z=1.0
+for ln in LINES:
+    text('$',.21,flat('#28C840'),(-1.95,-.13,z),term,FB,'LEFT')
+    t_=text('',.21,white,(-1.7,-.13,z),term,FM,'LEFT'); t_.data.align_y='TOP_BASELINE'; t_.location.z=z-.07
+    rows.append(t_); z-=.56 if '\n' in ln else .4
+ready=empty('ready',(0,0,-1.42),term)
+rbox(3.6,.46,.12,.23,mat('#22C55E',.3,emit=.8),parent=ready); text('OpenLobs is on localhost:3000',.21,white,(0,-.09,0),ready)
 
 # ---------- ending ----------
 end=empty('end')
@@ -196,90 +216,102 @@ def inout(x): return x*x*(3-2*x)
 def back(x):
     c=1.9; x-=1; return 1+(c+1)*x**3+c*x**2
 def pop(f,a,d=12): return max(back(ramp(f,a,a+d)),.001)
-# lobster positions: frame -> x, z, scale, turn
-KEYS=[(0,0,-3.05,.7,0),(120,0,-3.05,.7,0),(150,0,-2.35,.95,0),(196,0,-2.35,.95,0),
-      (222,-1.45,-3.15,.55,.45),(360,-1.45,-3.15,.55,.45),(380,1.45,-3.15,.55,-.45),(480,1.45,-3.15,.55,-.45),
-      (500,-1.4,-3.0,.62,.4),(588,-1.4,-3.0,.62,.4),(608,1.35,-3.0,.66,-.4),(692,1.35,-3.0,.66,-.4),
-      (722,0,1.35,1.0,0),(840,0,1.35,1.04,0)]
+# lobster positions, scene by scene: frame -> x, z, scale, turn
+KEYS=[(0,0,-3.05,.7,0),(AT['tell']['a'],0,-3.05,.7,0),(AT['tell']['a']+24,0,-2.35,.95,0),(AT['tell']['b']-8,0,-2.35,.95,0)]
+for sc in SCENES[2:-1]:
+    x=sc['side']*1.42; pose_=(x,-3.1,.6,-.42*sc['side'])
+    KEYS+=[(sc['a']+16,)+pose_,(sc['b']-8,)+pose_]
+E0=AT['end']['a']
+KEYS+=[(E0+24,0,1.35,1.0,0),(TOTAL,0,1.35,1.04,0)]
 def lobkey(f):
     for a,b in zip(KEYS,KEYS[1:]):
         if a[0]<=f<=b[0]:
             u=inout((f-a[0])/max(b[0]-a[0],1)); return [a[i]+(b[i]-a[i])*u for i in range(1,5)]
     return list(KEYS[-1][1:])
+def bump(f,a,d=26): return out3(ramp(f,a,a+10))*(1-ramp(f,a+d,a+d+10))
+CHEERS=[AT['tell']['a']+56, AT['design']['b']-40, AT['files']['a']+60, AT['tasks']['a']+55, AT['approve']['a']+72,
+        AT['install']['b']-34, AT['reef']['a']+52, E0+22]
+WAVES=[AT['research']['a']+20, AT['routine']['a']+24, AT['apps']['a']+22, AT['bridge']['a']+40, AT['memory']['a']+20, E0+90]
 
 def update(f):
     t=f/FPS
-    cam.location=(math.sin(t*.45)*.12,-12+.25*math.sin(t*.3),math.sin(t*.37)*.08)
+    cam.location=(math.sin(t*.45)*.14,-12+.3*math.sin(t*.3),math.sin(t*.37)*.1)
     for o,p,sp,ph in drift:
         z=(p.z+sp*t+7)%14-7; o.location=(p.x+math.sin(t*.8+ph)*.12,p.y,z)
     for root,ph in corals: root.rotation_euler=(0,math.sin(t*1.1+ph)*.05,0)
     for o,x,y,off,k in burst:
-        near=[c for c in CUTS if abs(f-c)<=14]
+        near=[c for c in CUTS if abs(f-c)<=12]
         if near:
-            u=(f-near[0]+14)/28
+            u=(f-near[0]+12)/24
             o.hide_render=False; o.location=(x+math.sin(u*7+off*3)*.15,y,-7+15*clamp(u*k+off*.12))
         else: o.hide_render=True
-    # lobster
     x,z,s,turn=lobkey(f)
-    R=rig['root']; R.location=(x,-.3,z+math.sin(t*2.3)*.06); R.scale=(s,)*3
-    R.rotation_euler=(0,math.sin(t*1.7)*.035,turn+math.sin(t*1.2)*.07)
+    hop=sum(math.sin(math.pi*ramp(f,c,c+14))*.22 for c in CHEERS)
+    R=rig['root']; R.location=(x,-.3,z+math.sin(t*2.3)*.07+hop); R.scale=(s,)*3
+    R.rotation_euler=(0,math.sin(t*1.7)*.05,turn+math.sin(t*1.2)*.09)
     blink=max(0,1-abs((f%67)-3)/3)
-    cheer=max(out3(ramp(f,160,176))*(1-ramp(f,192,206)), out3(ramp(f,322,336))*(1-ramp(f,350,362)),
-              out3(ramp(f,660,672))*(1-ramp(f,690,700)), out3(ramp(f,716,734)))
-    wave=(math.sin(t*9)*.35+.35)*(ramp(f,372,384)*(1-ramp(f,420,432))+ramp(f,500,512)*(1-ramp(f,548,560)))
+    cheer=max(bump(f,c,22) for c in CHEERS)
+    wave=(math.sin(t*9)*.35+.35)*max(bump(f,w,34) for w in WAVES)
     gape=.25+.25*math.sin(t*3.1)
-    if 70<=f<118: gape=.5+.5*math.sin(t*14)
-    if 760<=f<790: gape=.5+.5*math.sin(t*18)
-    if f<120:
-        look=(math.sin(t*2.6)*.35, math.sin(t*1.9)*.18)
-    elif 204<=f<696: look=(.28 if x<0 else -.28, -.25)
+    if 40<=f<80: gape=.5+.5*math.sin(t*14)
+    if AT['install']['a']<=f<AT['install']['b']-40: gape=.5+.5*math.sin(t*16)   # typing along
+    if f<AT['tell']['a']: look=(math.sin(t*2.6)*.35, math.sin(t*1.9)*.18)
+    elif AT['build']['a']<=f<E0: look=(.3 if x<0 else -.3, -.28)
     else: look=(0,0)
     lob.pose(rig,wave=wave,open_=gape,blink=blink,look=look,cheer=cheer)
-    rig['antL'].rotation_euler=(0,math.sin(t*2.7)*.09,0); rig['antR'].rotation_euler=(0,-math.sin(t*2.7+.8)*.09,0)
-    rig['tail'].rotation_euler=(math.sin(t*2.1)*.1,0,math.sin(t*1.6)*.06)
+    rig['antL'].rotation_euler=(0,math.sin(t*2.7)*.11,0); rig['antR'].rotation_euler=(0,-math.sin(t*2.7+.8)*.11,0)
+    rig['tail'].rotation_euler=(math.sin(t*2.1)*.12,0,math.sin(t*1.6)*.08)
     # cards arrive, then get pulled into one
+    T0=AT['tell']['a']
     for i,(g,p,tilt,a) in enumerate(CARDS):
-        on=a<=f<156; show(g,on)
+        on=a<=f<T0+28; show(g,on)
         if not on: continue
-        u=back(ramp(f,a,a+16)); side=-1 if i%2==0 else 1
-        v=inout(ramp(f,124+i*3,148+i*2))
-        pos=Vector((p[0]+side*4.5*(1-u), p[1], p[2]+math.sin(t*2+i)*.06))
-        dst=Vector((0,-.4,1.0))
-        g.location=pos.lerp(dst,v); g.scale=(max(1-.96*v,.02),)*3
-        g.rotation_euler=(0,tilt*(2-u)+v*side*1.6,side*.12*(1-v))
-    on=148<=f<206; show(pill,on)
+        u=back(ramp(f,a,a+13)); side=-1 if i%2==0 else 1
+        v=inout(ramp(f,T0+i*3,T0+20+i*2))
+        pos=Vector((p[0]+side*4.5*(1-u), p[1], p[2]+math.sin(t*2.6+i)*.09))
+        g.location=pos.lerp(Vector((0,-.4,1.0)),v); g.scale=(max(1-.96*v,.02),)*3
+        g.rotation_euler=(0,tilt*(2-u)+v*side*1.6+math.sin(t*1.8+i)*.025,side*.12*(1-v))
+    on=T0+22<=f<AT['tell']['b']; show(pill,on)
     if on:
-        pill.location=(0,-.4,1.0+ (inout(ramp(f,196,206))*5)); pill.scale=(pop(f,148),)*3
+        pill.location=(0,-.4,1.0+inout(ramp(f,AT['tell']['b']-8,AT['tell']['b']))*5); pill.scale=(pop(f,T0+22),)*3
         pill.rotation_euler=(0,0,math.sin(t*1.5)*.05)
-        n_=int(len(msg)*ramp(f,155,184)); typed.data.body=msg[:n_]+('|' if (f//6)%2==0 and n_<len(msg) else '')
-        press=1-.28*math.sin(math.pi*ramp(f,186,196)); send.scale=(press,)*3
+        n_=int(len(msg)*ramp(f,T0+29,T0+62)); typed.data.body=msg[:n_]+('|' if (f//6)%2==0 and n_<len(msg) else '')
+        press=1-.28*math.sin(math.pi*ramp(f,T0+64,T0+74)); send.scale=(press,)*3
     for a,b,g,z0 in HEADS:
         on=a<=f<b; show(g,on)
         if on:
-            u=pop(f,a,14); g.location=(0,-.5,z0+(1-u)*.5); g.scale=(max(u,.001),)*3
+            u=pop(f,a,12); g.location=(0,-.5,z0+(1-u)*.5); g.scale=(max(u,.001),)*3
     # recordings
     idx=next((i for i,sg in enumerate(SEGMENTS) if sg[0]<=f<sg[1]),None)
     show(screen,idx is not None)
     if idx is not None:
-        a,b,_,_,_,crop=SEGMENTS[idx]
-        for i,o in frames.items(): o.hide_render=i!=idx
-        wd,ht=size_of(crop); glassp.scale=(wd,ht,1)
+        a,b=SEGMENTS[idx][:2]
         path=os.path.abspath(f'screens/{f:04d}.jpg')
+        wd,ht=size_of(aspect(path)); bezel_to(wd,ht); unit.hide_render=False; glassp.scale=(wd,ht,1)
         old=tx.image; tx.image=bpy.data.images.load(path)
         if old: bpy.data.images.remove(old)
-        u=out3(ramp(f,a,a+14)); side=1 if idx%2==0 else -1
-        grow=1+.045*inout(ramp(f,a,b))
+        u=out3(ramp(f,a,a+12)); side=1 if idx%2==0 else -1
         screen.location=((1-u)*side*5.5, 0, -.1+math.sin(t*1.4)*.05)
-        screen.rotation_euler=(0, 0, side*((1-u)*.9+.1-.14*ramp(f,a,b)))
-        screen.scale=(grow*(.96 if idx in (0,1) else .98),)*3
-    on=660<=f<696; show(okpill,on)
-    if on: okpill.location=(-.2,-1.2,-1.75); okpill.scale=(pop(f,660,10),)*3; okpill.rotation_euler=(0,-.07,0)
-    # ending
-    on=f>=708; show(end,on); show(by,f>=752)
+        screen.rotation_euler=(0, 0, side*((1-u)*.9+.11-.17*ramp(f,a,b)))
+        screen.scale=(.97,)*3
+    # install terminal
+    I=AT['install']; on=I['a']<=f<I['b']; show(term,on)
     if on:
-        u=pop(f,712,18); end.location=(0,-.3,-.85); end.scale=(max(u,.001),)*3
-        end.rotation_euler=(0,0,.35*(1-out3(ramp(f,712,750))))
-    if f>=752: by.location=(0,-.4,-3.0-(1-out3(ramp(f,752,770)))*2.5)
+        u=out3(ramp(f,I['a'],I['a']+14))
+        term.location=((1-u)*5.5,0,.0+math.sin(t*1.4)*.05); term.rotation_euler=(0,0,(1-u)*.9+.08-.13*ramp(f,I['a'],I['b']))
+        start=I['a']+12
+        for ln,row in zip(LINES,rows):
+            dur=max(10,int(len(ln)*.6)); n_=int(len(ln)*ramp(f,start,start+dur)); row.data.body=ln[:n_]; start+=dur+5
+        if f<start: show(ready,False)
+        else: ready.scale=(pop(f,start,10),)*3
+    A=AT['approve']['a']+72; on=A<=f<AT['approve']['b']; show(okpill,on)
+    if on: okpill.location=(-.2,-1.2,-1.75); okpill.scale=(pop(f,A,10),)*3; okpill.rotation_euler=(0,-.07,0)
+    # ending
+    on=f>=E0+8; show(end,on); show(by,f>=E0+52)
+    if on:
+        u=pop(f,E0+12,18); end.location=(0,-.3,-.85+math.sin(t*2)*.03); end.scale=(max(u,.001),)*3
+        end.rotation_euler=(0,0,.35*(1-out3(ramp(f,E0+12,E0+50))))
+    if f>=E0+52: by.location=(0,-.4,-3.0-(1-out3(ramp(f,E0+52,E0+70)))*2.5)
 
 S.view_settings.view_transform='Standard'
 S.render.engine='CYCLES'; c=S.cycles

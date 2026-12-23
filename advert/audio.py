@@ -1,6 +1,6 @@
 """Original Afrobeats-style bed plus sound effects, synthesised from scratch -> audio.wav."""
 import numpy as np, wave
-from timeline import FPS, TOTAL, CUTS
+from timeline import FPS, TOTAL, CUTS, AT
 
 SR=48000; DUR=TOTAL/FPS; N=int(SR*DUR); rng=np.random.default_rng(3)
 music=np.zeros((N,2)); sfx=np.zeros((N,2))
@@ -38,10 +38,10 @@ def pad(ms,d):
 
 BPM=104; B=60/BPM; S16=B/4; BAR=4*B
 CHORDS=[([57,60,64,67],33),([53,57,60,64],29),([48,52,55,59],36),([55,59,62,64],31)]  # Am7 Fmaj7 Cmaj7 G6
-END=708/FPS
+END=(AT['end']['a']+12)/FPS
 bar=0
 while bar*BAR<END:
-    t0=bar*BAR; notes,root=CHORDS[bar%4]; full=t0>=204/FPS-.1; intro=not full
+    t0=bar*BAR; notes,root=CHORDS[bar%4]; full=t0>=AT['build']['a']/FPS-.1 and not (AT['memory']['a']/FPS-1<t0<AT['memory']['b']/FPS-1); intro=not full
     add(music,t0,pad(notes,BAR+.1),.07 if full else .11)
     for s in range(16):
         t=t0+s*S16+(.018 if s%2 else 0)
@@ -68,15 +68,18 @@ def tick():
     t=tt(.03); return hp(noise(.03))*env(t,.001,.006)
 def ding():
     t=tt(1.1); return (np.sin(2*np.pi*1318*t)+.6*np.sin(2*np.pi*1976*t))*env(t,.002,.3)
-for i,f in enumerate((6,22,38,54)): add(sfx,(f+7)/FPS,bloop(380+i*60,820+i*120),.33,(-1)**i*.5)
-add(sfx,122/FPS,whoosh(1.0),.5)
-for f in range(156,184,2): add(sfx,f/FPS,tick(),.2)
-add(sfx,190/FPS,bloop(600,1400),.4)
+T0=AT['tell']['a']; E0=AT['end']['a']
+for i,f in enumerate((3,13,23,33)): add(sfx,(f+6)/FPS,bloop(380+i*60,820+i*120),.33,(-1)**i*.5)
+add(sfx,(T0-2)/FPS,whoosh(1.0),.5)
+for f in range(T0+30,T0+62,2): add(sfx,f/FPS,tick(),.2)
+add(sfx,(T0+68)/FPS,bloop(600,1400),.4)
 for c in CUTS:
     add(sfx,c/FPS-.4,whoosh(.8),.55)
     for k in range(6): add(sfx,c/FPS-.1+k*.055,bloop(500+rng.integers(500),1200+rng.integers(600)),.07,rng.uniform(-.7,.7))
-add(sfx,660/FPS,ding(),.28)
-add(sfx,706/FPS,whoosh(1.0),.5); add(sfx,757/FPS,bloop(300,700),.35)
+for f in range(AT['install']['a']+14,AT['install']['b']-40,3): add(sfx,f/FPS,tick(),.16,rng.uniform(-.3,.3))
+add(sfx,(AT['install']['b']-34)/FPS,ding(),.2)
+add(sfx,(AT['approve']['a']+72)/FPS,ding(),.28)
+add(sfx,(E0+10)/FPS,whoosh(1.0),.5); add(sfx,(E0+57)/FPS,bloop(300,700),.35)
 
 mix=music*.8+sfx*.8
 fade=np.ones(N); n=int(.8*SR); fade[-n:]=np.linspace(1,0,n); mix*=fade[:,None]
