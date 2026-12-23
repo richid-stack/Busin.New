@@ -1,0 +1,14 @@
+{
+ "scenes": {},
+ "log": [
+  "  (signed out after opening /workflows, signing in again)",
+  "  (signed out after opening /workflows, signing in again)",
+  "[warm] pages visited once off camera",
+  "  groq/gpt-oss-120b has no room right now, next",
+  "  groq/qwen3.8-27b has no room right now, next",
+  "[project] no model had room"
+ ],
+ "results": {
+  "project": false
+ }
+}

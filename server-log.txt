@@ -1,0 +1,163 @@
+[info] Using `[36mindex.html[39m` as renderer template.
+[unplugin-vue-components] component "ModalConfirm"(/home/runner/work/Busin.New/Busin.New/src/components/settings/ModalConfirm.vue) has naming conflicts with other components, ignored.
+
+  [32m[1mVITE[22m v8.3.0[39m  [2mready in [0m[1m918[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m3100[22m/[39m
+[2m11:24:37 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33m@ai-sdk/vue, ai, ofetch[32m[39m
+[2m11:24:38 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:24:40 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:24:41 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:24:41 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependencies optimized: [33m@comark/vue, @comark/vue/parse, @comark/vue/plugins/shiki, @shikijs/langs/c, @shikijs/langs/cpp, @shikijs/langs/css, @shikijs/langs/diff, @shikijs/langs/dockerfile, @shikijs/langs/go, @shikijs/langs/graphql, @shikijs/langs/html, @shikijs/langs/java, @shikijs/langs/kotlin, @shikijs/langs/php, @shikijs/langs/python, @shikijs/langs/ruby, @shikijs/langs/rust, @shikijs/langs/sql, @shikijs/langs/swift, @shikijs/langs/toml, @shikijs/langs/xml, @vue-flow/background, @vue-flow/controls, @vue-flow/core, @vue-flow/minimap, dagre, date-fns, vue-chrts, zod[32m[39m
+[2m11:24:41 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+[2m11:24:44 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:24:45 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependency optimized: [33mvue-router/experimental[32m[39m
+[2m11:24:45 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+[chat] focused tools for a small plan: weather, calculator, web_search, web_fetch, create_document, create_spreadsheet, create_presentation, create_page, edit_file
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'openai/gpt-oss-120b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a6e7026eddc65730-LAX',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Wed, 23 Dec 2026 11:26:07 GMT',
+    nel: '{"report_to":"cf-nel","success_fraction":0.01,"max_age":604800}',
+    'report-to': '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=a%2BE9tx8oBs4LQHcSWY7fWWdxcrcd9O3LQga9DwUz4%2F0fyz9%2FXLKyHkbKc7I6mkJ6AjMQpEWInCPkeDIdZSNi98GJKxjEqwOhbJgPePKw1vmxlKAU1ou5IR%2FLMe%2B8tQ%3D%3D"}]}',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=VokIswi8T0fksquKmWcOWdvLQ.tcvhVgjlxAIBH2q44-1798025167.1720634-1.0.1.1-lxv7EinTJaEZKv_qnOzji1tsPrX47sUS4vwgqkPWZfIzuXk2yz.wKPgnFZtCii90ke9g.aaZFg6w30E36p6KqJk9vYQUNixbC88LltyKLZ8KtSegJKJGsCuSSw0zAuoM; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Wed, 23 Dec 2026 11:56:07 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01mahadgavejx9fqt8vv12e5pk'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
+[chat] focused tools for a small plan: weather, calculator, web_search, web_fetch, create_document, create_spreadsheet, create_presentation, create_page, edit_file
+[chat] model error: Invalid API Key
+APICallError [AI_APICallError]: Invalid API Key
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3982:14
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at postToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3614:28)
+    at postJsonToApi (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3555:7)
+    at _GroqChatLanguageModel.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/groq/dist/index.js:592:50)
+    at doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16790:36)
+    at wrapStream (/home/runner/work/Busin.New/Busin.New/server/utils/modelFallback.ts:40:39)
+    at Object.doStream (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:16791:27)
+    at execute (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8781:26)
+    at runWithTracingChannelSpan (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4458:12)
+    at executeLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:4666:14)
+    at streamLanguageModelCall (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:8779:7)
+    at retryWithExponentialBackoffInternal (file:///home/runner/work/Busin.New/Busin.New/node_modules/@ai-sdk/provider-utils/dist/index.js:3833:12)
+    at streamStep (file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10471:44)
+    at file:///home/runner/work/Busin.New/Busin.New/node_modules/ai/dist/index.js:10949:7 {
+  cause: undefined,
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  requestBodyValues: {
+    model: 'qwen/qwen3.8-27b',
+    user: undefined,
+    parallel_tool_calls: undefined,
+    max_tokens: undefined,
+    temperature: undefined,
+    top_p: undefined,
+    frequency_penalty: undefined,
+    presence_penalty: undefined,
+    stop: undefined,
+    seed: undefined,
+    response_format: undefined,
+    reasoning_format: 'parsed',
+    reasoning_effort: undefined,
+    service_tier: undefined,
+    messages: [ [Object], [Object] ],
+    tools: [
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object], [Object],
+      [Object]
+    ],
+    tool_choice: 'auto',
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cache-control': 'private, max-age=0, no-store, no-cache, must-revalidate',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a6e7027008735730-LAX',
+    connection: 'keep-alive',
+    'content-length': '96',
+    'content-type': 'application/json',
+    date: 'Wed, 23 Dec 2026 11:26:07 GMT',
+    nel: '{"report_to":"cf-nel","success_fraction":0.01,"max_age":604800}',
+    'report-to': '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=H%2Bkggt4Ivj1tzG%2BcAPzzc9UcKcpHh2yjOX%2FOXJovJyBCtZQNb3TTGjLoZZcadvvm9aNUmLQfCJk5lyYO92l0G2iOTMBV6z9V8CvoP6ArXlEhquvuCvgJeOQQGAMocA%3D%3D"}]}',
+    server: 'cloudflare',
+    'set-cookie': '__cf_bm=YEh286ZsGVnEpzzM9wM.uSsA2xDuuPzfzNL3pPEVtrQ-1798025167.370544-1.0.1.1-r_Iovy5_jz1bnPyCA6axlhs.js4.Cx3eRELkXZeDnpoqIXgoftzrFtXR5ouY8A6YfvWMl.8jSLSGyVfLyEabu.Ka588hD9x97YfKZ3TVDZ.NCA_0HeUrPb8XRpBgsSHl; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=groq.com; Expires=Wed, 23 Dec 2026 11:56:07 GMT',
+    'strict-transport-security': 'max-age=15552000',
+    vary: 'Origin',
+    via: '1.1 google',
+    'x-groq-region': 'dls',
+    'x-request-id': 'req_01mahadgh1eccv8z4zyfjdf07f'
+  },
+  responseBody: '{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"expired_api_key"}}\n',
+  isRetryable: false,
+  data: {
+    error: { message: 'Invalid API Key', type: 'invalid_request_error' }
+  },
+  [Symbol(vercel.ai.error)]: true,
+  [Symbol(vercel.ai.error.AI_APICallError)]: true
+}
