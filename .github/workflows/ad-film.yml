@@ -16,7 +16,7 @@ jobs:
       UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       FILM_SCENES: project
-      LIVE_MODELS: google/gemini-3.8-flash,google/gemini-3.5-flash,google/gemini-3.1-flash-lite
+      LIVE_MODELS: groq/gpt-oss-120b,groq/qwen3.8-27b
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
