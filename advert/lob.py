@@ -71,6 +71,42 @@ def ball(name,loc,r,m,parent=None,squash=(1,1,1)):
     o=blob(name,[[(0,0,0,r*squash[0],r*squash[1],r*squash[2])]],m,parent,voxel=max(r*.09,.008),smooth=2)
     o.location=loc; return o
 
+def capsule(name,length,r0,r1,m,parent):
+    return blob(name,[[(0,0,0,r0,r0,r0),(0,0,length,r1,r1,r1)]],m,parent,voxel=.017,smooth=3,steps=10)
+
+FINGER=(.19,.16); THUMB=(.17,.14)
+def hand(s,m,cuff,pad,root):
+    """A cartoon human hand: palm faces the camera, fingers up, thumb on the inner side."""
+    side='L' if s<0 else 'R'
+    h=_empty('hand'+side,(s*1.2,-.2,.1),root); r={'root':h,'f':[],'s':s}
+    blob('palm'+side,[[(0,0,-.1,.19,.13,.16),(0,0,.04,.27,.14,.2),(0,0,.13,.26,.12,.12)]],m,h,voxel=.02,smooth=5)
+    blob('cuff'+side,[[(0,0,-.27,.155,.12,.06)]],cuff,h,voxel=.015,smooth=2)
+    for i,dx in enumerate((-s*.165,0,s*.165)):        # index first (next to the thumb)
+        k=(1,1.08,.92)[i]
+        a=_empty(f'k{side}{i}',(dx,0,.17),h); capsule(f'fa{side}{i}',FINGER[0]*k,.09,.082,m,a)
+        b=_empty(f'j{side}{i}',(0,0,FINGER[0]*k),a); capsule(f'fb{side}{i}',FINGER[1]*k,.082,.075,m,b)
+        r['f'].append((a,b))
+    a=_empty('tk'+side,(-s*.2,-.02,-.05),h); capsule('ta'+side,THUMB[0],.11,.095,m,a)
+    b=_empty('tj'+side,(0,0,THUMB[0]),a); capsule('tb'+side,THUMB[1],.095,.082,m,b)
+    r['t']=(a,b); return r
+
+# gesture: curl of index, middle, last finger; thumb curl; thumb angle from upright; finger spread
+G={'open':(0,0,0,0,.95,.16),'relax':(.35,.45,.55,.2,.8,.05),'point':(0,1.55,1.6,1.0,.25,0),
+   'thumb':(1.6,1.65,1.7,-.12,.1,0),'fist':(1.55,1.6,1.65,.8,.5,0),'ok':(.95,.15,.05,.7,.7,.14)}
+
+def set_hand(h,pos,roll=0.0,gest='open',pitch=0.0,yaw=0.0,wiggle=0.0,t=0.0):
+    """gest is a name, or (name, name, mix)"""
+    g=G[gest] if isinstance(gest,str) else tuple(a+(b-a)*gest[2] for a,b in zip(G[gest[0]],G[gest[1]]))
+    s=h['s']; h['root'].location=pos; h['root'].rotation_euler=(pitch,roll,yaw)
+    for i,(a,b) in enumerate(h['f']):
+        c=g[i]+wiggle*max(0,math.sin(t*17+i*2.1+s))*.7
+        dx=(-1,0,1)[i]*s
+        a.rotation_euler=(c,dx*g[5],0); b.rotation_euler=(c*.95,0,0)
+    a,b=h['t']
+    up=1.0 if gest=='thumb' else (gest[2] if not isinstance(gest,str) and gest[1]=='thumb' else (1-gest[2] if not isinstance(gest,str) and gest[0]=='thumb' else 0.0))
+    a.location=(-s*(.2+.02*up),-.02-.06*up,-.05+.19*up); a.scale=(1+.22*up,)*3
+    a.rotation_euler=(g[3]*.6,-s*g[4],0); b.rotation_euler=(g[3],s*g[4]*.3,0)
+
 def build(loc=(0,0,0),scale=1.0,rz=0.0):
     shell=_mat('shell','#F2463C',.26,.7,sss=.15,col2='#D92F38')
     deep=_mat('deep','#B81F36',.3,.6)
@@ -80,70 +116,57 @@ def build(loc=(0,0,0),scale=1.0,rz=0.0):
     ink=_mat('pupil','#06101F',.06,1)
     glint=_mat('glint','#FFFFFF',.2,0,emit=4)
     iris=_mat('iris','#1583A8',.15,.8,emit=.15)
+    tongue=_mat('tongue','#FF6F7D',.35,.4)
+    hands=_mat('handm','#F9584A',.3,.6,sss=.2)
     R=_empty('lob',loc); R.scale=(scale,)*3; R.rotation_euler=(0,0,rz)
     rig={'root':R}
-    body=_empty('body',(0,0,0),R); rig['body']=body
-    # carapace: one rounded head-and-chest
-    blob('carapace',[[(0,0,.78,.56,.48,.5),(0,0,.42,.68,.56,.55),(0,.02,.02,.6,.5,.42),(0,.04,-.22,.47,.4,.3)]],shell,body,smooth=10)
-    # nose horn
-    tube('horn',[(0,-.12,1.2,.13),(0,-.2,1.42,.07),(0,-.3,1.56,.008)],deep,body)
-    # pale belly: one smooth patch with fine creases
-    blob('bib',[[(0,-.33,.2,.26,.2,.2),(0,-.35,-.04,.34,.2,.22),(0,-.28,-.3,.22,.17,.17)]],belly,body,voxel=.018,smooth=8)
-    for i,(z,w,y) in enumerate([(.07,.25,-.548),(-.09,.27,-.55),(-.25,.21,-.485)]):
-        tube(f'crease{i}',[(-w,y+.07,z+.035,.004),(0,y,z,.012),(w,y+.07,z+.035,.004)],deep,body)
-    # tail: tight overlapping segments curling under, then a fan
-    tail=_empty('tail',(0,.04,-.3),R); rig['tail']=tail
-    for i,(z,y,r) in enumerate([(-.1,.03,.40),(-.27,.01,.355),(-.43,-.02,.31),(-.58,-.07,.265),(-.71,-.12,.215)]):
-        blob(f'seg{i}',[[(0,y,z,r,r*.82,.135)]],shell,tail,voxel=.015,smooth=1)
-    for i,a in enumerate((-64,-32,0,32,64)):
-        a=math.radians(a); d=(math.sin(a),-math.cos(a))
-        blob(f'fan{i}',[[(0,-.16,-.8,.07,.05,.07),(d[0]*.24,-.19,-.8+d[1]*.24,.15,.05,.14),(d[0]*.42,-.21,-.8+d[1]*.4,.12,.04,.11)]],shell if i%2==0 else deep,tail,voxel=.013,smooth=3)
+    head=_empty('headg',(0,0,0),R); rig['head']=head
+    # one big round head: no body, no tail
+    blob('skull',[[(0,0,.56,.66,.54,.5),(0,0,.24,.84,.64,.56),(0,.01,-.04,.72,.56,.4)]],shell,head,smooth=10)
+    tube('horn',[(0,-.14,.98,.13),(0,-.22,1.2,.07),(0,-.32,1.34,.008)],deep,head)
     for s in (-1,1):
         side='L' if s<0 else 'R'
-        # walking legs
-        for i,(z,l) in enumerate([(.12,.0),(-.1,.05),(-.3,.1)]):
-            tube(f'leg{side}{i}',[(s*(.46-i*.05),.02,z,.075),(s*(.8-i*.07),-.08,z-.04-l,.055),(s*(.88-i*.09),-.16,z-.3-l,.012)],deep,body)
-        # eyes on short stalks
-        eye=_empty('eye'+side,(s*.27,-.3,1.14),body); rig['eye'+side]=eye
-        tube('stalk'+side,[(s*.22,-.22,.86,.14),(s*.27,-.3,1.06,.12)],shell,body)
-        ball('white'+side,(0,0,.06),.265,white,eye)
+        eye=_empty('eye'+side,(s*.3,-.34,.98),head); rig['eye'+side]=eye
+        tube('stalk'+side,[(s*.24,-.24,.72,.15),(s*.3,-.34,.92,.13)],shell,head)
+        ball('white'+side,(0,0,.06),.285,white,eye)
         look=_empty('look'+side,(0,0,.06),eye); rig['look'+side]=look
-        ball('iris'+side,(-s*.025,-.222,-.005),.14,iris,look,(1,.42,1.08))
-        ball('pupil'+side,(-s*.028,-.262,-.008),.1,ink,look,(1,.42,1.1))
-        ball('g1'+side,(-s*.028+.047,-.305,.05),.037,glint,look)
-        ball('g2'+side,(-s*.028-.04,-.305,-.052),.017,glint,look)
-        # eyebrow
-        tube('brow'+side,[(s*.12,-.42,1.47,.012),(s*.29,-.45,1.54,.028),(s*.45,-.39,1.47,.012)],deep,body)
-        ball('cheek'+side,(s*.42,-.45,.55),.11,cheek,body,(1,.35,.7))
-        # antennae
-        ant=_empty('ant'+side,(s*.12,-.02,1.2),R); rig['ant'+side]=ant
-        tube('feeler'+side,[(0,0,0,.038),(s*.22,.05,.55,.028),(s*.68,.1,.78,.02),(s*1.05,.05,.55,.014)],deep,ant)
-        ball('tip'+side,(s*1.05,.05,.55),.05,belly,ant)
-        # arm + big claw
-        sh=_empty('shoulder'+side,(s*.52,0,.3),R); rig['shoulder'+side]=sh
-        blob('upper'+side,[[(0,0,0,.15,.15,.15),(s*.3,-.06,-.08,.115,.115,.115),(s*.52,-.14,.04,.14,.14,.14)]],shell,sh,voxel=.02)
-        el=_empty('elbow'+side,(s*.52,-.14,.04),sh); rig['elbow'+side]=el
-        blob('fore'+side,[[(0,0,0,.14,.14,.14),(s*.14,-.04,.2,.12,.12,.12),(s*.2,-.08,.38,.15,.15,.15)]],shell,el,voxel=.02)
-        wr=_empty('wrist'+side,(s*.2,-.08,.38),el); rig['wrist'+side]=wr
-        # palm and outer finger
-        blob('palm'+side,[[(0,0,.04,.17,.15,.17),(s*.09,0,.27,.33,.23,.32),(s*.1,0,.45,.3,.21,.27)],
-                          [(s*.2,0,.45,.22,.17,.22),(s*.27,0,.73,.16,.13,.18),(s*.15,0,.95,.085,.075,.1),(-s*.02,0,1.04,.02,.02,.025)]],shell,wr,voxel=.02,smooth=7)
-        th=_empty('thumb'+side,(-s*.08,0,.4),wr); rig['thumb'+side]=th
-        blob('finger'+side,[[(0,0,0,.15,.14,.15),(-s*.19,0,.18,.13,.11,.13),(-s*.2,0,.38,.075,.065,.085),(-s*.09,0,.5,.018,.018,.022)]],shell,th,voxel=.016,smooth=5)
-        # pale knuckles
-        for k,(dx,dz,r) in enumerate([(.24,.2,.05),(.31,.36,.04),(.33,.52,.03)]):
-            ball(f'knob{side}{k}',(s*dx,-.14,dz),r,belly,wr)
-    # smile with a little tongue
-    mouth=_empty('mouth',(0,0,0),body); rig['mouth']=mouth
-    tube('smile',[(-.17,-.545,.55,.014),(-.09,-.585,.47,.026),(0,-.6,.445,.028),(.09,-.585,.47,.026),(.17,-.545,.55,.014)],ink,mouth)
+        ball('iris'+side,(-s*.025,-.238,-.005),.152,iris,look,(1,.42,1.08))
+        ball('pupil'+side,(-s*.028,-.282,-.008),.108,ink,look,(1,.42,1.1))
+        ball('g1'+side,(-s*.028+.05,-.328,.055),.04,glint,look)
+        ball('g2'+side,(-s*.028-.043,-.328,-.055),.019,glint,look)
+        br=_empty('brow'+side,(s*.31,-.47,1.36),head); rig['brow'+side]=br
+        tube('browt'+side,[(-s*.18,.04,-.01,.013),(0,0,.07,.031),(s*.17,.06,-.01,.013)],deep,br)
+        ball('cheek'+side,(s*.55,-.5,.22),.13,cheek,head,(1,.35,.7))
+        ant=_empty('ant'+side,(s*.13,-.02,1.02),head); rig['ant'+side]=ant
+        tube('feeler'+side,[(0,0,0,.04),(s*.24,.05,.55,.029),(s*.72,.1,.76,.02),(s*1.08,.05,.5,.014)],deep,ant)
+        ball('tip'+side,(s*1.08,.05,.5),.058,belly,ant)
+        # a few pale freckles
+        for k,(x,z,r) in enumerate([(.6,.55,.035),(.68,.45,.024),(.55,.66,.022)]):
+            ball(f'frk{side}{k}',(s*x,-.4 if k else -.43,z),r,belly,head,(1,.6,1))
+        rig['hand'+side]=hand(s,hands,belly,belly,R)
+    for s in (-1,1):   # little feelers by the mouth
+        tube(f'whisk{s}',[(s*.3,-.6,.12,.018),(s*.52,-.6,.04,.013),(s*.62,-.55,-.14,.006)],deep,head)
+    # three mouths, one shown at a time
+    sm=_empty('m_smile',(0,0,0),head); rig['m_smile']=sm
+    tube('smile',[(-.22,-.59,.24,.014),(-.11,-.645,.14,.029),(0,-.665,.11,.031),(.11,-.645,.14,.029),(.22,-.59,.24,.014)],ink,sm)
+    op=_empty('m_open',(0,0,0),head); rig['m_open']=op
+    blob('gape',[[(0,-.6,.17,.23,.075,.06),(0,-.6,.08,.19,.08,.11)]],ink,op,voxel=.012,smooth=3)
+    ball('tng',(0,-.665,.035),.085,tongue,op,(1.25,.35,.7))
+    oo=_empty('m_o',(0,0,0),head); rig['m_o']=oo
+    ball('oh',(0,-.625,.11),.12,ink,oo,(.9,.55,1.1))
     return rig
 
-def pose(rig,wave=0.0,open_=0.0,blink=0.0,look=(0,0),cheer=0.0):
-    """wave: right arm swing, open_: claw gape, cheer: both arms up"""
+def pose(rig,blink=0.0,look=(0,0),mouth='smile',brow=0.0,tilt=0.0,nod=0.0,ant=0.0):
+    rig['head'].rotation_euler=(nod,tilt,0)
     for s,side in ((-1,'L'),(1,'R')):
-        rig['shoulder'+side].rotation_euler=(0,-s*(cheer*.45+(wave*.55 if s>0 else 0)),0)
-        rig['elbow'+side].rotation_euler=(0,-s*cheer*.15,0)
-        rig['wrist'+side].rotation_euler=(0,s*(.08-cheer*.1),0)
-        rig['thumb'+side].rotation_euler=(0,-s*open_*.5,0)
         rig['eye'+side].scale=(1,1,max(1-blink,.08))
         rig['look'+side].rotation_euler=(look[1],0,look[0])
+        rig['brow'+side].location.z=1.36+brow*.11
+        rig['brow'+side].rotation_euler=(0,-s*brow*.12,0)
+        rig['ant'+side].rotation_euler=(0,s*(ant-brow*.12),0)
+    for k in ('smile','open','o'):
+        for c in _walk(rig['m_'+k]): c.hide_render=(k!=mouth); c.hide_viewport=False
+
+def _walk(o):
+    yield o
+    for c in o.children: yield from _walk(c)

@@ -84,9 +84,9 @@ for i in range(55):
     p=(random.uniform(-3.2,3.2)*k,y,random.uniform(-6,6)*k)
     drift.append((ico(random.uniform(.02,.1),p,glass),Vector(p),random.uniform(.25,.8),random.uniform(0,6.3)))
 burst=[]
-for i in range(90):
-    o=ico(random.uniform(.05,.32),(0,0,-20),glass)
-    burst.append((o,random.uniform(-2.6,2.6),random.uniform(-3.2,-.6),random.uniform(-1,1),random.uniform(.8,1.25)))
+for i in range(50):
+    o=ico(random.uniform(.04,.2),(0,0,-20),glass)
+    burst.append((o,random.uniform(-2.6,2.6),random.uniform(.8,3.5),random.uniform(-1,1),random.uniform(.8,1.25)))
 cols=['#FF6B5E','#FF9F6E','#7B5CFF','#19C3B1','#F04F9A','#FFC857']
 cm=[mat(c,.5,emit=.06) for c in cols]
 corals=[]
@@ -148,7 +148,7 @@ def headline(t,sub=None,size=.50):
     text(t,size,white,(0,0,0),g)
     if sub: text(sub,.23,sky,(0,0,-size*.62*lines-.22),g,FM)
     return g
-HEADS=[(sc['a']+(6 if sc['a']==0 else 4),sc['b'],headline(sc['head'],sc['sub']),3.2) for sc in SCENES if sc['head']]
+HEADS=[(sc['a']+(6 if sc['a']==0 else 4),sc['b'],headline(sc['head'],sc['sub']),3.55) for sc in SCENES if sc['head']]
 
 # ---------- the single request ----------
 pill=empty('pill')
@@ -159,30 +159,43 @@ send=empty('send',(1.62,-.16,-.42),pill)
 rbox(.62,.5,.16,.25,mat('#2E8BFF',.25,emit=1.2),parent=send)
 text('↑',.34,white,(0,-.1,0),send)
 
-# ---------- recording screen ----------
-screen=empty('screen')
-frame_m=mat('#2E8BFF',.2,emit=1.5)
-bezel=empty('bezel',parent=screen); frames={}
-sm=bpy.data.materials.new('scr'); sm.use_nodes=True; n=sm.node_tree
-tx=n.nodes.new('ShaderNodeTexImage'); em=n.nodes.new('ShaderNodeEmission')
-n.links.new(tx.outputs[0],em.inputs['Color']); n.links.new(em.outputs[0],n.nodes['Material Output'].inputs[0])
-bpy.ops.mesh.primitive_plane_add(size=1); glassp=bpy.context.object; glassp.parent=screen
-glassp.rotation_euler=(math.pi/2,0,0); glassp.location=(0,-.1,0); glassp.data.materials.append(sm)
-def size_of(asp):
-    wd=min(4.45,4.25*asp); return wd,wd/asp
-ASPECT={}
-def aspect(path):
-    if path not in ASPECT:
-        im=bpy.data.images.load(path); ASPECT[path]=im.size[0]/im.size[1]; bpy.data.images.remove(im)
-    return ASPECT[path]
-unit=rbox(1,1,.16,.035,frame_m,parent=bezel)   # the bezel, rebuilt when the shape changes
-last=[None]
-def bezel_to(wd,ht):
-    global unit
+# ---------- the recording: the whole window, and a zoom card under it ----------
+import json
+META={int(k):v for k,v in json.load(open('meta.json')).items()}
+frame_m=mat('#2E8BFF',.2,emit=1.5); coral_m=mat('#FF6B5E',.3,emit=2.2)
+def picture(name):
+    g=empty(name)
+    sm=bpy.data.materials.new('scr'); sm.use_nodes=True; n=sm.node_tree
+    tx=n.nodes.new('ShaderNodeTexImage'); em=n.nodes.new('ShaderNodeEmission')
+    n.links.new(tx.outputs[0],em.inputs['Color']); n.links.new(em.outputs[0],n.nodes['Material Output'].inputs[0])
+    bpy.ops.mesh.primitive_plane_add(size=1); p=bpy.context.object; p.parent=g
+    p.rotation_euler=(math.pi/2,0,0); p.location=(0,-.09,0); p.data.materials.append(sm)
+    return dict(g=g,plane=p,tx=tx,unit=None,key=None)
+def put(P,path,wd,ht,edge_m):
     key=(round(wd,2),round(ht,2))
-    if last[0]==key: return
-    last[0]=key; me=unit.data; bpy.data.objects.remove(unit); bpy.data.meshes.remove(me)
-    unit=rbox(wd+.14,ht+.14,.16,.12,frame_m,parent=bezel)
+    if P['key']!=key:
+        P['key']=key
+        if P['unit']:
+            me=P['unit'].data; bpy.data.objects.remove(P['unit']); bpy.data.meshes.remove(me)
+        P['unit']=rbox(wd+.1,ht+.1,.14,.08,edge_m,parent=P['g'])
+    P['plane'].scale=(wd,ht,1)
+    if path!=P.get('path'):
+        P['path']=path; old=P['tx'].image; P['tx'].image=bpy.data.images.load(os.path.abspath(path))
+        if old: bpy.data.images.remove(old)
+screen=picture('screen'); zoomc=picture('zoomc')
+marks=[rbox(1,1,.04,.001,coral_m) for _ in range(4)]
+def place(f):
+    """page size and centre, and the zoomed area on it (scene units)"""
+    m=META[f]; asp=m['asp']
+    if m['rect'] is None: ht=5.0; wd=ht*asp
+    else: wd=min(4.5,2.85*asp); ht=wd/asp
+    cz=2.35-ht/2
+    r=None
+    if m['rect']:
+        x,y,w,h=m['rect']; r=(-wd/2+(x+w/2)*wd, cz+ht/2-(y+h/2)*ht, w*wd, h*ht)
+    return wd,ht,cz,r
+def zoom_slot(f):
+    wd,ht,cz,r=place(f); return (0.0, cz-ht/2-.14-ZOOM_H/2, ZOOM_W, ZOOM_H)
 
 okpill=empty('ok'); rbox(2.5,.72,.18,.36,mat('#22C55E',.25,emit=.9),parent=okpill); text('Approved',.34,white,(0,-.12,0),okpill)
 
@@ -217,25 +230,141 @@ def back(x):
     c=1.9; x-=1; return 1+(c+1)*x**3+c*x**2
 def pop(f,a,d=12): return max(back(ramp(f,a,a+d)),.001)
 # lobster positions, scene by scene: frame -> x, z, scale, turn
-KEYS=[(0,0,-3.05,.7,0),(AT['tell']['a'],0,-3.05,.7,0),(AT['tell']['a']+24,0,-2.35,.95,0),(AT['tell']['b']-8,0,-2.35,.95,0)]
+KEYS=[(0,0,-3.1,.7,0),(AT['tell']['a'],0,-3.1,.7,0),(AT['tell']['a']+24,0,-2.35,.95,0),(AT['tell']['b']-8,0,-2.35,.95,0)]
 for sc in SCENES[2:-1]:
-    x=sc['side']*1.42; pose_=(x,-3.1,.6,-.42*sc['side'])
+    x=sc['side']*1.2; pose_=(x,-3.74,.54,-.2*sc['side'])
     KEYS+=[(sc['a']+16,)+pose_,(sc['b']-8,)+pose_]
 E0=AT['end']['a']
-KEYS+=[(E0+24,0,1.35,1.0,0),(TOTAL,0,1.35,1.04,0)]
+KEYS+=[(E0+24,0,.95,1.05,0),(TOTAL,0,.95,1.09,0)]
 def lobkey(f):
     for a,b in zip(KEYS,KEYS[1:]):
         if a[0]<=f<=b[0]:
             u=inout((f-a[0])/max(b[0]-a[0],1)); return [a[i]+(b[i]-a[i])*u for i in range(1,5)]
     return list(KEYS[-1][1:])
-def bump(f,a,d=26): return out3(ramp(f,a,a+10))*(1-ramp(f,a+d,a+d+10))
-CHEERS=[AT['tell']['a']+56, AT['design']['b']-40, AT['files']['a']+60, AT['tasks']['a']+55, AT['approve']['a']+72,
-        AT['install']['b']-34, AT['reef']['a']+52, E0+22]
-WAVES=[AT['research']['a']+20, AT['routine']['a']+24, AT['apps']['a']+22, AT['bridge']['a']+40, AT['memory']['a']+20, E0+90]
+# ---------- acting: what the lobster does, frame by frame ----------
+T0=AT['tell']['a']
+TAP=AT['approve']['a']+66
+IDLE={'L':((-1.18,-.25,-.02),.18,'relax'),'R':((1.18,-.25,-.02),-.18,'relax')}
+def H(x,z,roll,g,y=-.3): return ((x,y,z),roll,g)
+EV=[]   # (from, to, hands, extras)
+def ev(a,b,L=None,R=None,**kw): EV.append((int(a),int(b),{'L':L,'R':R},kw))
+def inner(sc):   # the hand nearer the middle of the screen
+    return 'L' if sc['side']>0 else 'R'
+def one(sc,a,b,x,z,roll,g,y=-.3,**kw):
+    s=inner(sc); m=-1 if s=='L' else 1
+    ev(a,b,**{s:H(m*x,z,-m*roll,g,y)},**kw)
+def both(a,b,x,z,roll,g,y=-.3,**kw): ev(a,b,H(-x,z,roll,g,y),H(x,z,-roll,g,y),**kw)
+def point(sc,a,b,**kw): one(sc,a,b,1.12,1.2,.55,'point',-.45,**kw)
+def thumb(sc,a,b,**kw): one(sc,a,b,1.22,.35,.05,'thumb',**kw)
+def clap(a,b,**kw): both(a,b,.62,-.1,.5,'open',-.75,clap=True,**kw)
+def typing(a,b,**kw): both(a,b,.62,-.28,.25,'relax',-.8,wiggle=1.0,pitch=.55,**kw)
+def surprise(a,b,**kw): both(a,b,1.15,.55,-.12,'open',mouth='open',brow=1.0,**kw)
+
+# hello, then buried in requests
+ev(0,14,R=H(1.25,.75,.3,'open'),wave=True,mouth='open')
+both(14,T0,.98,.12,.2,'open',-.55,mouth='o',brow=1.0)
+# types the request, then presses send with a finger
+typing(T0+29,T0+60,mouth='smile')
+ev(T0+61,T0+78,R=((1.55,-.6,2.55),-.15,'point'),mouth='o',brow=.6)
+thumb(dict(side=-1),T0+79,AT['tell']['b'],mouth='open',say='On it!')
+B=AT['build']; P1=SEGMENTS[1][0]
+typing(B['a']+20,P1-4,say='On it!',saying=(B['a']+10,B['a']+40))
+surprise(P1+4,P1+40,say='Ta-da!')
+point(B,P1+48,B['b']-6)
+D=AT['design']; point(D,D['a']+24,D['a']+86); thumb(D,D['a']+92,D['b']-6,mouth='open',say='Nice.')
+A=AT['ask']; typing(A['a']+22,A['a']+66); point(A,A['a']+80,A['b']-50,say='Adding it up'); thumb(A,A['b']-46,A['b']-6,say='4,320. Done.',mouth='open')
+C_=AT['chart']; surprise(C_['a']+20,C_['a']+52,say='Look at that!'); point(C_,C_['a']+56,C_['b']-4)
+F=AT['files']; typing(F['a']+22,F['a']+54); point(F,F['a']+62,F['a']+112,say='Your deck.'); clap(F['a']+120,F['b']-8,say='Six slides!',mouth='open')
+K=AT['tasks']; thumb(K,K['a']+28,K['a']+58,say='Passed.',mouth='open')
+one(K,K['a']+70,K['b']-6,.95,.05,.7,'ok',-.6,brow=-.8,mouth='o',say='One failed.')
+R_=AT['routine']; point(R_,R_['a']+24,R_['b']-10,say='Every Monday.',sweep=True)
+P=AT['approve']
+both(P['a']+14,P['a']+50,.9,-.05,.6,'open',-.55,mouth='o',brow=1.0,say='Your OK?')
+ev(TAP-14,TAP+8,R=((1.17,-.6,3.45),.05,'point'),mouth='o',brow=.5,tap=TAP)
+thumb(P,TAP+12,P['b']-6,mouth='open',say='Sent!')
+W=AT['apps']; point(W,W['a']+22,W['a']+54); one(W,W['a']+62,W['b']-8,1.2,.35,.1,'ok',say='Your keys.')
+I=AT['install']; typing(I['a']+14,I['b']-42,say='git clone...',saying=(I['a']+16,I['a']+56)); clap(I['b']-36,I['b']-4,say='Running!',mouth='open')
+G_=AT['bridge']; point(G_,G_['a']+24,G_['a']+80); one(G_,G_['a']+88,G_['b']-8,1.2,.3,.1,'ok',say='Only what you tick.')
+M=AT['memory']; one(M,M['a']+20,M['b']-6,.98,.72,.75,'point',-.75,say='Noted.',brow=.5)
+V=AT['reef']; ev(V['a']+22,V['a']+52,L=H(-1.25,.75,-.3,'open'),R=None,wave=True,mouth='open',say='Share it!'); point(V,V['a']+58,V['b']-6)
+E0=AT['end']['a']
+ev(E0+22,E0+70,R=H(1.25,.7,.3,'open'),wave=True,mouth='open')
+both(E0+80,TOTAL+20,1.2,.3,0,'thumb',mouth='open',brow=.6,wink=(E0+96,E0+108))
+
+bubbles_={}
+def bubble(t):
+    if t not in bubbles_:
+        g=empty('say'); w=max(.9,len(t)*.118+.4)
+        rbox(w,.5,.1,.24,card_m,parent=g); text(t,.21,ink,(0,-.07,0),g)
+        bubbles_[t]=g
+    return bubbles_[t]
+SAYS=[]
+for a,b,_,kw in EV:
+    if 'say' in kw:
+        a2,b2=kw.get('saying',(a,b)); SAYS.append((a2,b2,bubble(kw['say'])))
+
+def act(f,t):
+    x,z,s,turn=lobkey(f)
+    R=rig['root']; R.location=(x,-.3,z+math.sin(t*2.3)*.04); R.scale=(s,)*3; R.rotation_euler=(0,0,turn+math.sin(t*1.2)*.06)
+    mouth='smile'; brow=0.0; wiggle=0.0; tap=0; wink=False; nod=math.sin(t*1.9)*.04; tilt=math.sin(t*1.5)*.05
+    hands={k:[Vector(v[0]),v[1],v[2],0.0] for k,v in IDLE.items()}
+    for a,b,hh,kw in EV:
+        if not a<=f<b+6: continue
+        w=inout(ramp(f,a,a+7))*(1-inout(ramp(f,b-1,b+6)))
+        if w<=0: continue
+        for k,v in hh.items():
+            if v is None: continue
+            h=hands[k]; m=-1 if k=='L' else 1
+            pos=Vector(v[0]); roll=v[1]
+            if kw.get('wave'): roll+=math.sin(t*13)*.35
+            if kw.get('clap'): pos.x+=m*abs(math.sin(t*11))*.34; roll*=abs(math.cos(t*11))*.6+.4
+            if kw.get('sweep'): pos.x+=math.sin((f-a)/FPS*2.4)*.22
+            if kw.get('wiggle'): pos.z+=math.sin(t*19+m*1.6)*.05
+            if kw.get('tap'): pos.y+=-.25*math.sin(math.pi*ramp(f,kw['tap']-3,kw['tap']+4))
+            h[0]=h[0].lerp(pos,w); h[1]+=(roll-h[1])*w; h[2]=(h[2],v[2],w) if isinstance(h[2],str) else v[2]; h[3]=kw.get('pitch',0.0)*w
+        if w>.5:
+            mouth=kw.get('mouth',mouth); brow=kw.get('brow',brow); wiggle=kw.get('wiggle',wiggle)
+            if 'wink' in kw: wink=kw['wink'][0]<=f<kw['wink'][1]
+    # eyes follow what is happening
+    if f<T0:
+        arrived=[c for c in CARDS if c[3]<=f]
+        look=((.35 if arrived[-1][1][0]>0 else -.35) if arrived else 0, -.22 if arrived else 0)
+        nod+=-.08 if arrived else 0
+    elif f in META and META[f]['rect']:
+        wd,ht,cz,r=place(f); tx_,tz=(r[0],r[1])
+        look=(max(-.4,min(.4,(tx_-x)*.22)), -.3)
+        tilt+=-.06 if x>0 else .06
+    elif AT['build']['a']<=f<E0: look=(.3 if x<0 else -.3,-.28)
+    elif T0+22<=f<AT['tell']['b']: look=(0,-.3)
+    else: look=(0,0)
+    blink=max(0,1-abs((f%61)-3)/3)
+    lob.pose(rig,blink=blink,look=look,mouth=mouth,brow=brow,tilt=tilt,nod=nod,ant=math.sin(t*2.7)*.1+(.2 if mouth=='o' else 0))
+    if wink: rig['eyeR'].scale=(1,1,.1)
+    for k in 'LR':
+        h=hands[k]; pos=h[0]+Vector((0,0,math.sin(t*2.6+(0 if k=='L' else 1.7))*.035))
+        lob.set_hand(rig['hand'+k],pos,h[1],h[2],pitch=h[3],wiggle=wiggle,t=t)
+    for g in bubbles_.values(): show(g,False)
+    for a,b,g in SAYS:
+        if a<=f<b:
+            show(g,True); side=-1 if x>0 else 1
+            if abs(x)<.3: g.location=(1.35,-.6,z+1.25*s)
+            else: g.location=(side*.82,-.5,-3.55)
+            g.scale=(pop(f,a,9),)*3; g.rotation_euler=(0,math.sin(t*3)*.03,0)
+    ring.hide_render=not (TAP<=f<TAP+12)
+    if not ring.hide_render: ring.scale=(.2+(f-TAP)*.09,)*3
+
+def ring_mesh():
+    c=bpy.data.curves.new('ring','CURVE'); c.dimensions='3D'; c.bevel_depth=.03
+    sp=c.splines.new('POLY'); sp.points.add(31); sp.use_cyclic_u=True
+    for i,p in enumerate(sp.points): p.co=(math.cos(i*math.pi/16)*.4,0,math.sin(i*math.pi/16)*.4,1)
+    c.materials.append(white); return link(bpy.data.objects.new('ring',c))
+ring=ring_mesh()
+tag=text('Real app, sample data',.13,sky,(0,-.1,-4.16),None,FM)
 
 def update(f):
     t=f/FPS
-    cam.location=(math.sin(t*.45)*.14,-12+.3*math.sin(t*.3),math.sin(t*.37)*.1)
+    still_=.12 if (f in META or AT['install']['a']<=f<AT['install']['b']) else 1.0
+    cam.location=(math.sin(t*.45)*.14*still_,-12+.3*math.sin(t*.3)*still_,math.sin(t*.37)*.1*still_)
     for o,p,sp,ph in drift:
         z=(p.z+sp*t+7)%14-7; o.location=(p.x+math.sin(t*.8+ph)*.12,p.y,z)
     for root,ph in corals: root.rotation_euler=(0,math.sin(t*1.1+ph)*.05,0)
@@ -245,22 +374,7 @@ def update(f):
             u=(f-near[0]+12)/24
             o.hide_render=False; o.location=(x+math.sin(u*7+off*3)*.15,y,-7+15*clamp(u*k+off*.12))
         else: o.hide_render=True
-    x,z,s,turn=lobkey(f)
-    hop=sum(math.sin(math.pi*ramp(f,c,c+14))*.22 for c in CHEERS)
-    R=rig['root']; R.location=(x,-.3,z+math.sin(t*2.3)*.07+hop); R.scale=(s,)*3
-    R.rotation_euler=(0,math.sin(t*1.7)*.05,turn+math.sin(t*1.2)*.09)
-    blink=max(0,1-abs((f%67)-3)/3)
-    cheer=max(bump(f,c,22) for c in CHEERS)
-    wave=(math.sin(t*9)*.35+.35)*max(bump(f,w,34) for w in WAVES)
-    gape=.25+.25*math.sin(t*3.1)
-    if 40<=f<80: gape=.5+.5*math.sin(t*14)
-    if AT['install']['a']<=f<AT['install']['b']-40: gape=.5+.5*math.sin(t*16)   # typing along
-    if f<AT['tell']['a']: look=(math.sin(t*2.6)*.35, math.sin(t*1.9)*.18)
-    elif AT['build']['a']<=f<E0: look=(.3 if x<0 else -.3, -.28)
-    else: look=(0,0)
-    lob.pose(rig,wave=wave,open_=gape,blink=blink,look=look,cheer=cheer)
-    rig['antL'].rotation_euler=(0,math.sin(t*2.7)*.11,0); rig['antR'].rotation_euler=(0,-math.sin(t*2.7+.8)*.11,0)
-    rig['tail'].rotation_euler=(math.sin(t*2.1)*.12,0,math.sin(t*1.6)*.08)
+    act(f,t)
     # cards arrive, then get pulled into one
     T0=AT['tell']['a']
     for i,(g,p,tilt,a) in enumerate(CARDS):
@@ -281,19 +395,27 @@ def update(f):
         on=a<=f<b; show(g,on)
         if on:
             u=pop(f,a,12); g.location=(0,-.5,z0+(1-u)*.5); g.scale=(max(u,.001),)*3
-    # recordings
-    idx=next((i for i,sg in enumerate(SEGMENTS) if sg[0]<=f<sg[1]),None)
-    show(screen,idx is not None)
-    if idx is not None:
-        a,b=SEGMENTS[idx][:2]
-        path=os.path.abspath(f'screens/{f:04d}.jpg')
-        wd,ht=size_of(aspect(path)); bezel_to(wd,ht); unit.hide_render=False; glassp.scale=(wd,ht,1)
-        old=tx.image; tx.image=bpy.data.images.load(path)
-        if old: bpy.data.images.remove(old)
-        u=out3(ramp(f,a,a+12)); side=1 if idx%2==0 else -1
-        screen.location=((1-u)*side*5.5, 0, -.1+math.sin(t*1.4)*.05)
-        screen.rotation_euler=(0, 0, side*((1-u)*.9+.11-.17*ramp(f,a,b)))
-        screen.scale=(.97,)*3
+    # recordings: whole window first, then the zoom card grows out of the marked area
+    sc=next((c for c in SCENES if c['a']<=f<c['b']),None)
+    on=f in META
+    show(screen['g'],on)
+    zon=False
+    if on:
+        wd,ht,cz,r=place(f); put(screen,f'screens/{f:04d}.jpg',wd,ht,frame_m)
+        u=out3(ramp(f,sc['a'],sc['a']+12)); side=sc['side'] or 1
+        screen['g'].location=((1-u)*side*6,0,cz)
+        zon=r is not None and f>=sc['a']+18
+    show(zoomc['g'],zon)
+    for mk in marks: mk.hide_render=not zon
+    if zon:
+        put(zoomc,f'zooms/{f:04d}.jpg',ZOOM_W,ZOOM_H,coral_m)
+        u=inout(ramp(f,sc['a']+20,sc['a']+34)); sx,sz,sw,sh=zoom_slot(f)
+        x=r[0]+(sx-r[0])*u; z=r[1]+(sz-r[1])*u; k=r[2]/sw+(1-r[2]/sw)*u
+        zoomc['g'].location=(x,-.22,z); zoomc['g'].scale=(k,k,k)
+        cx,czz,cw,chh=r; t_=.028
+        for mk,(mx,mz,mw,mh) in zip(marks,((cx,czz+chh/2,cw+t_,t_),(cx,czz-chh/2,cw+t_,t_),(cx-cw/2,czz,t_,chh),(cx+cw/2,czz,t_,chh))):
+            mk.location=(mx,-.13,mz); mk.scale=(mw,1,mh)
+    tag.hide_render=not (sc and sc['sample'] and f>=sc['a']+10)
     # install terminal
     I=AT['install']; on=I['a']<=f<I['b']; show(term,on)
     if on:
@@ -301,11 +423,11 @@ def update(f):
         term.location=((1-u)*5.5,0,.0+math.sin(t*1.4)*.05); term.rotation_euler=(0,0,(1-u)*.9+.08-.13*ramp(f,I['a'],I['b']))
         start=I['a']+12
         for ln,row in zip(LINES,rows):
-            dur=max(10,int(len(ln)*.6)); n_=int(len(ln)*ramp(f,start,start+dur)); row.data.body=ln[:n_]; start+=dur+5
+            dur=max(8,int(len(ln)*.45)); n_=int(len(ln)*ramp(f,start,start+dur)); row.data.body=ln[:n_]; start+=dur+5
         if f<start: show(ready,False)
         else: ready.scale=(pop(f,start,10),)*3
-    A=AT['approve']['a']+72; on=A<=f<AT['approve']['b']; show(okpill,on)
-    if on: okpill.location=(-.2,-1.2,-1.75); okpill.scale=(pop(f,A,10),)*3; okpill.rotation_euler=(0,-.07,0)
+    A=TAP; on=A<=f<AT['approve']['b']; show(okpill,on)
+    if on: okpill.location=(-.85,-.6,-3.45); okpill.scale=(pop(f,A,10)*.75,)*3; okpill.rotation_euler=(0,-.07,0)
     # ending
     on=f>=E0+8; show(end,on); show(by,f>=E0+52)
     if on:

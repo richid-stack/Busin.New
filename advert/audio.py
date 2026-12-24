@@ -78,7 +78,7 @@ for c in CUTS:
     for k in range(6): add(sfx,c/FPS-.1+k*.055,bloop(500+rng.integers(500),1200+rng.integers(600)),.07,rng.uniform(-.7,.7))
 for f in range(AT['install']['a']+14,AT['install']['b']-40,3): add(sfx,f/FPS,tick(),.16,rng.uniform(-.3,.3))
 add(sfx,(AT['install']['b']-34)/FPS,ding(),.2)
-add(sfx,(AT['approve']['a']+72)/FPS,ding(),.28)
+add(sfx,(AT['approve']['a']+66)/FPS,ding(),.28)
 add(sfx,(E0+10)/FPS,whoosh(1.0),.5); add(sfx,(E0+57)/FPS,bloop(300,700),.35)
 
 mix=music*.8+sfx*.8
