@@ -1,6 +1,6 @@
 """Original Afrobeats-style bed plus sound effects, synthesised from scratch -> audio.wav."""
 import numpy as np, wave
-from timeline import FPS, TOTAL, CUTS, AT
+from timeline import FPS, TOTAL, CUTS, AT, FOOT
 
 SR=48000; DUR=TOTAL/FPS; N=int(SR*DUR); rng=np.random.default_rng(3)
 music=np.zeros((N,2)); sfx=np.zeros((N,2))
@@ -41,7 +41,7 @@ CHORDS=[([57,60,64,67],33),([53,57,60,64],29),([48,52,55,59],36),([55,59,62,64],
 END=(AT['end']['a']+12)/FPS
 bar=0
 while bar*BAR<END:
-    t0=bar*BAR; notes,root=CHORDS[bar%4]; full=t0>=AT['build']['a']/FPS-.1 and not (AT['memory']['a']/FPS-1<t0<AT['memory']['b']/FPS-1); intro=not full
+    t0=bar*BAR; notes,root=CHORDS[bar%4]; full=t0>=AT['web']['a']/FPS-.1 and not (AT['memory']['a']/FPS-1<t0<AT['memory']['b']/FPS-1); intro=not full
     add(music,t0,pad(notes,BAR+.1),.07 if full else .11)
     for s in range(16):
         t=t0+s*S16+(.018 if s%2 else 0)
@@ -76,10 +76,36 @@ add(sfx,(T0+68)/FPS,bloop(600,1400),.4)
 for c in CUTS:
     add(sfx,c/FPS-.4,whoosh(.8),.55)
     for k in range(6): add(sfx,c/FPS-.1+k*.055,bloop(500+rng.integers(500),1200+rng.integers(600)),.07,rng.uniform(-.7,.7))
-for f in range(AT['install']['a']+14,AT['install']['b']-40,3): add(sfx,f/FPS,tick(),.16,rng.uniform(-.3,.3))
-add(sfx,(AT['install']['b']-34)/FPS,ding(),.2)
-add(sfx,(AT['approve']['a']+66)/FPS,ding(),.28)
-add(sfx,(E0+10)/FPS,whoosh(1.0),.5); add(sfx,(E0+57)/FPS,bloop(300,700),.35)
+def at(n,l): return (AT[n]['a']+l)/FPS
+def pop_(n,l,g=.2,a=500,b=1100,pan=0.0): add(sfx,at(n,l),bloop(a,b),g,pan)
+def chime(n,l,m,g=.2,pan=0.0): add(sfx,at(n,l),marimba(m,1.0),g,pan)
+def clicks(n,l0,l1,step,g=.16):
+    for l in range(l0,l1,step): add(sfx,at(n,l),tick(),g,rng.uniform(-.3,.3))
+for n in AT:                       # the recording sliding in
+    if AT[n]['clips']: add(sfx,at(n,FOOT-4),whoosh(.6),.3)
+for i in range(8): pop_('web',14+i*2,.12,420+i*50,900+i*80)
+pop_('web',30,.25,300,700); add(sfx,at('web',52),ding(),.14)
+pop_('sums',4,.22); pop_('sums',13,.22,600,1200)
+for k,n_ in enumerate((3,5,4,7,9)):
+    for j in range(n_): add(sfx,at('sums',18+k*5+j*3+9),marimba(88+k*2,.25),.06,-.6+k*.3)
+add(sfx,at('sums',60),ding(),.22)
+for i,m in enumerate((69,72,74,76,79,84)): chime('chart',6+i*8,m,.22,-.5+i*.2)
+for i in range(6): pop_('deck',12+i*4,.18,500+i*70,1000+i*120,(-1)**i*.5)
+add(sfx,at('deck',56),whoosh(.6),.4); add(sfx,at('deck',68),ding(),.24)
+for i,m in enumerate((72,76,79,81,84,88)): chime('apps',14+i*9,m,.24,(-1)**i*.4)
+pop_('approve',6,.2); add(sfx,at('approve',50),tick(),.6); add(sfx,at('approve',52),ding(),.3)
+add(sfx,at('approve',54),whoosh(.6),.35)
+for i,m in enumerate((64,67,71,76)): chime('routine',26+i*13,m,.3,(-1)**i*.4)
+clicks('routine',6,66,6,.07)
+add(sfx,at('checks',24),ding(),.2); add(sfx,at('checks',42),ding(),.2); add(sfx,at('checks',60),logdrum(31,.6),.55)
+clicks('computer',18,56,2,.18); add(sfx,at('computer',58),ding(),.24)
+for i,l in enumerate((6,15,24)): pop_('memory',l,.2,380+i*80,800+i*150)
+add(sfx,at('memory',48),logdrum(36,.4),.4); clicks('memory',58,62,2,.55)
+add(sfx,at('keys',28),tick(),.6); add(sfx,at('keys',34),tick(),.6); add(sfx,at('keys',36),ding(),.18)
+for i in range(6): pop_('keys',40+i*3,.16,600+i*80,1200+i*120,(-1)**i*.6)
+for i in range(12): chime('reef',16+i*3,76+(i*5)%17,.09,(-1)**i*.6)
+for i in range(3): pop_('reef',20+i*9,.2)
+add(sfx,(E0+10)/FPS,whoosh(1.0),.5); add(sfx,(E0+44)/FPS,ding(),.22); add(sfx,(E0+90)/FPS,bloop(300,700),.35)
 
 mix=music*.8+sfx*.8
 fade=np.ones(N); n=int(.8*SR); fade[-n:]=np.linspace(1,0,n); mix*=fade[:,None]

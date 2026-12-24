@@ -24,11 +24,5 @@ for k,(a,b,video,t0,t1,zoom) in enumerate(SEGMENTS):
         im.resize((1400,round(1400*ZOOM_H/ZOOM_W)),Image.LANCZOS,box=(x,y,x+w,y+h)).save(f'zooms/{f:04d}.jpg',quality=93)
         META[f]=dict(asp=W/H,rect=[x/W,y/H,w/W,h/H])
     shutil.rmtree(tmp)
-# the design concept: one tall window scrolling down the page, seen at full width
-D=AT['design']; im=Image.open(f'{films}/site.png').convert('RGB'); W,H=im.size; wh=int(W*1.45); n=D['b']-D['a']
-for i in range(n):
-    u=min(max((i/(n-1)-.12)/.8,0),1); u=u*u*(3-2*u); y=int((H-wh)*u)
-    im.crop((0,y,W,y+wh)).resize((1000,1450),Image.LANCZOS).save(f'screens/{D["a"]+i:04d}.jpg',quality=93)
-    META[D['a']+i]=dict(asp=1000/1450,rect=None)
 json.dump(META,open('meta.json','w'))
 print(len(META),'frames prepared')
