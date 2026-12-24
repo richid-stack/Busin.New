@@ -8,13 +8,13 @@ SCENES=[
  S('pile',4.0,'Too much for\none person?'),
  S('tell',3.5,'Just tell\nOpenLobs.'),
  S('build',8.5,'It builds it.','A real build: the page and its code',-1,[
-    C(.38,'project-2',6,31.6,(275,190,575)), C(.32,'project-2',62.5,70,(600,140,360),(600,270,360)), C(.30,'project-2',73.4,77,(690,70,270),(690,160,270))]),
+    C(.38,'project-2',6,31.6,(275,190,575)), C(.32,'project-2',62.5,70,(578,166,380)), C(.30,'project-2',73.4,77,(690,70,270),(690,160,270))]),
  S('design',7.0,'Make it\nyour own.','Design concept for Akosua’s Bakery',1),
  S('ask',6.5,'Ask in plain\nwords.','It works the sums and plans the week',-1,[
     C(.5,'chat',3,13,(252,140,636)), C(.5,'chat',19.6,24.3,(196,95,764),(196,100,764))],True),
  S('chart',3.5,'Numbers in.\nChart out.',None,1,[C(1,'sales',1.5,6.8,(196,115,750))],True),
  S('files',7.0,'It makes the\nfiles.','A slide deck for the bank',-1,[
-    C(.33,'deck',42,55,(270,170,580)), C(.22,'deck',72,75,(185,300,440)), C(.45,'deck',97,106,(578,45,380),(578,215,380))]),
+    C(.33,'deck',42,55,(270,170,580)), C(.22,'deck',72,75,(180,170,750)), C(.45,'deck',97,106,(578,45,380),(578,215,380))]),
  S('tasks',5.0,'It checks its\nown work.','And tells you when a check fails',1,[
     C(.5,'tasks',4.4,7.6,(285,60,575)), C(.5,'tasks',10.6,13.3,(290,70,640),(285,100,610))],True),
  S('routine',4.5,'It runs your\nroutines.','On a canvas you can read',-1,[C(1,'workflow',7,14.5,(208,185,730))],True),
