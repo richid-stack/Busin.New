@@ -1,0 +1,32 @@
+name: meridian-narration
+
+# Records the narration for the Meridian Block video with the Gemini key, and keeps the audio on this side branch.
+on:
+  push:
+    branches: [meridian/narration]
+    paths:
+      - 'narration/script.txt'
+      - 'narration/say.py'
+      - '.github/workflows/meridian-narration.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 narration/say.py
+      - name: Save as mp3
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          for f in narration/*.wav; do ffmpeg -y -loglevel error -i "$f" -b:a 128k "${f%.wav}.mp3"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add narration/*.mp3
+          git commit -qm "Narration audio [skip ci]" && git push -q
