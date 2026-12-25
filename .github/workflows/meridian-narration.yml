@@ -5,7 +5,7 @@ on:
   push:
     branches: [meridian/narration]
     paths:
-      - 'narration/script.txt'
+      - 'narration/clips.json'
       - 'narration/say.py'
       - '.github/workflows/meridian-narration.yml'
 
@@ -25,8 +25,9 @@ jobs:
       - name: Save as mp3
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
-          for f in narration/*.wav; do ffmpeg -y -loglevel error -i "$f" -b:a 128k "${f%.wav}.mp3"; done
+          shopt -s nullglob
+          for f in narration/clips/*.wav; do ffmpeg -y -loglevel error -i "$f" -b:a 160k "${f%.wav}.mp3"; rm "$f"; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add narration/*.mp3
-          git commit -qm "Narration audio [skip ci]" && git push -q
+          git add narration/clips
+          git diff --cached --quiet || { git commit -qm "Narration audio [skip ci]" && git pull -q --rebase && git push -q; }
