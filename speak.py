@@ -1,14 +1,14 @@
 import json, os, base64, time, wave, urllib.request, urllib.error
 lines=json.load(open('lines.json'))
 os.makedirs('out',exist_ok=True)
-STYLE="American English. A real person narrating a short viral science video. Intimate, curious, a little playful, natural breathing. Read every line, with a clear pause between lines."
+STYLE="A confident, calm documentary narrator speaking to adults. Measured, warm, authoritative, natural. Read every line, with a short pause between lines."
 def call(model,voice,text):
     body={"contents":[{"role":"user","parts":[{"text":text,"speech_metadata":{"style":STYLE}}]}],
           "generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"voice":voice}}}}
     req=urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         json.dumps(body).encode(),{"x-goog-api-key":os.environ['GEMINI_API_KEY'],"Content-Type":"application/json"})
     return json.load(urllib.request.urlopen(req,timeout=300))['candidates'][0]['content']['parts'][0]['inlineData']
-for name,voice in (('male','Charon'),('female','Sulafat')):
+for name,voice in (("male","Charon"),):
     for model in ('gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-pro-preview-tts','gemini-2.5-flash-preview-tts'):
         try:
             d=call(model,voice,' <long pause> '.join(lines))
