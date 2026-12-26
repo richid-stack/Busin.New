@@ -1,8 +1,8 @@
 import json, os, base64, time, wave, urllib.request, urllib.error
 lines=json.load(open('lines.json'))
 os.makedirs('out',exist_ok=True)
-CAST={'v':('Puck',"A fast talking, smooth salesman character in an animated film. Expressive and theatrical. Read every line with a long pause between lines."),
-      'a':('Kore',"A calm, sharp young businesswoman character in an animated film. Dry wit, confident, unhurried. Read every line with a long pause between lines.")}
+CAST={'k':('Charon',"a very serious, wealthy older man with a deep, low, slow voice who never jokes and never smiles"),
+      'a':('Kore',"a sincere young woman entrepreneur, nervous but honest, in a quiet office")}
 for who,(voice,style) in CAST.items():
     text=' <long pause> '.join(t for w,t in lines if w==who)
     for model in ('gemini-2.5-flash-preview-tts',):
