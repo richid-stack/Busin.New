@@ -1,7 +1,7 @@
-name: money-voice
+name: deal-voice
 on:
   push:
-    branches: [money/voice]
+    branches: [deal/voice]
 permissions:
   contents: write
 jobs:
@@ -13,9 +13,9 @@ jobs:
       - run: python3 speak.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - name: Publish to money/voice-out
+      - name: Publish to deal/voice-out
         run: |
-          cd out && git init -q -b money/voice-out
+          cd out && git init -q -b deal/voice-out
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
           git add . && git commit -qm voice
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" money/voice-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" deal/voice-out
