@@ -1,7 +1,7 @@
-name: truth1-voice
+name: jay-voice
 on:
   push:
-    branches: [truth1/voice]
+    branches: [jay/voice]
 permissions:
   contents: write
 jobs:
@@ -13,9 +13,9 @@ jobs:
       - run: python3 speak.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - name: Publish to truth1/voice-out
+      - name: Publish to jay/voice-out
         run: |
-          cd out && git init -q -b truth1/voice-out
+          cd out && git init -q -b jay/voice-out
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
           git add . && git commit -qm voice
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" truth1/voice-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" jay/voice-out

@@ -1,11 +1,12 @@
 import json, os, base64, time, wave, urllib.request, urllib.error
 lines=json.load(open('lines.json'))
 os.makedirs('out',exist_ok=True)
-CAST={'k':('Charon',"a wealthy older American man with a deep dry confident voice, deadpan and very funny without ever laughing, natural American pace")}
+CAST={'k':('Charon',''),'a':('Puck','')}
+ACT={'k':'as a dry, deep voiced older American man who never laughs','a':'as an excitable young American man'}
 for who,(voice,style) in CAST.items():
     text=' <long pause> '.join(t for w,t in lines if w==who)
     for model in ('gemini-2.5-flash-preview-tts',):
-        body={"contents":[{"role":"user","parts":[{"text":"Read aloud exactly once, in a deep, dry, confident voice:\n\n"+text.replace(" <long pause> ","\n\n")}]}],
+        body={"contents":[{"role":"user","parts":[{"text":"Read aloud exactly once, "+ACT[who]+":\n\n"+text.replace(" <long pause> ","\n\n")}]}],
               "generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"voice":voice}}}}
         req=urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             json.dumps(body).encode(),{"x-goog-api-key":os.environ['GEMINI_API_KEY'],"Content-Type":"application/json"})
@@ -17,4 +18,4 @@ for who,(voice,style) in CAST.items():
         else:
             w=wave.open(f'out/{who}.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(raw); w.close()
         break
-assert len(os.listdir('out'))==1,'voice missing'
+assert len(os.listdir('out'))==2,'voice missing'
