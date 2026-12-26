@@ -1,5 +1,5 @@
 """Records each line of narration/clips.json with Gemini, skipping lines already recorded. Never prints the key."""
-import base64, hashlib, json, os, sys, time, urllib.error, urllib.request
+import base64, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 
 KEY = os.environ["GEMINI_API_KEY"]
 VOICES = {"man": "Charon", "woman": "Sulafat"}
@@ -27,14 +27,15 @@ CLIPS = json.load(open("narration/clips.json", encoding="utf-8"))
 os.makedirs("narration/clips", exist_ok=True)
 
 
-def record(text, voice):
-    for model in MODELS:
+def record(text, voice, models):
+    for model in models:
         for attempt in range(4):
             try:
                 return speak(model, voice, text), model
             except urllib.error.HTTPError as e:
-                print(model, "HTTP", e.code, e.read().decode(errors="replace").replace(KEY, "***")[:300], flush=True)
-                if e.code not in (429, 500, 503):
+                body = e.read().decode(errors="replace").replace(KEY, "***")
+                print(model, "HTTP", e.code, body[:300], flush=True)
+                if e.code not in (429, 500, 503) or re.search(r"\d+h\d+m", body):      # a daily limit: no point waiting
                     break
                 time.sleep(65)
             except Exception as e:
@@ -49,11 +50,11 @@ for c in CLIPS:
     path = "narration/clips/%s_%s" % (c["id"], stamp)
     if os.path.exists(path + ".mp3") or os.path.exists(path + ".wav"):
         continue
-    audio, model = record(c["text"], VOICES[c["voice"]])
+    audio, model = record(c["text"], VOICES[c["voice"]], MODELS[::-1] if c.get("lite_first") else MODELS)
     if audio is None:
         missing += 1
         continue
     open(path + ".wav", "wb").write(audio)
     print("recorded", c["id"], c["voice"], model, len(audio), flush=True)
-    time.sleep(7)
+    time.sleep(21)
 print("missing", missing)

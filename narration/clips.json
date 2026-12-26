@@ -1,8 +1,86 @@
 [
- {"id": "short_1", "voice": "man", "text": "This is Meridian Block, built from a single model."},
- {"id": "short_2", "voice": "woman", "text": "Eight storeys and a basement, planned for a climate like Chicago's."},
- {"id": "short_3", "voice": "man", "text": "Glass offices below. Brick and balconies above."},
- {"id": "short_4", "voice": "woman", "text": "At street level: shops, a cafe, and the lobby."},
- {"id": "short_5", "voice": "man", "text": "Thirty-six apartments look out over the city."},
- {"id": "short_6", "voice": "woman", "text": "Meridian Block. An educational design."}
+ {
+  "id": "short_1",
+  "voice": "man",
+  "text": "This is Meridian Block, built from a single model."
+ },
+ {
+  "id": "short_2",
+  "voice": "woman",
+  "text": "Eight storeys and a basement, planned for a climate like Chicago's."
+ },
+ {
+  "id": "short_3",
+  "voice": "man",
+  "text": "Glass offices below. Brick and balconies above."
+ },
+ {
+  "id": "short_4",
+  "voice": "woman",
+  "text": "At street level: shops, a cafe, and the lobby."
+ },
+ {
+  "id": "short_5",
+  "voice": "man",
+  "text": "Thirty-six apartments look out over the city."
+ },
+ {
+  "id": "short_6",
+  "voice": "woman",
+  "text": "Meridian Block. An educational design."
+ },
+ {
+  "id": "long_1",
+  "voice": "man",
+  "text": "This is Meridian Block: eight storeys and a basement. Here is a typical floor plan, with a core in the middle, columns on a six metre grid, and offices around it.",
+  "lite_first": true
+ },
+ {
+  "id": "long_2",
+  "voice": "woman",
+  "text": "The frame goes up first. A raft foundation, then columns, flat concrete slabs, and the core that holds the building against wind and earthquakes.",
+  "lite_first": true
+ },
+ {
+  "id": "long_3",
+  "voice": "man",
+  "text": "Then the skin. Glass and metal for the office floors. Brick and balconies for thirty-six apartments above.",
+  "lite_first": true
+ },
+ {
+  "id": "long_4",
+  "voice": "woman",
+  "text": "Inside are the systems people never see: air ducts, heating and cooling pipes, water and drainage, power, and seven hundred and sixty-six sprinkler heads.",
+  "lite_first": true
+ },
+ {
+  "id": "long_5",
+  "voice": "man",
+  "text": "Systems collide. With our coordination fixes switched off, the software finds five hundred and eighty-five clashes, mostly pipes through walls and columns inside walls.",
+  "lite_first": true
+ },
+ {
+  "id": "long_6",
+  "voice": "woman",
+  "text": "Each one needs an opening, a sleeve, or something moved. The coordinated model passes its clash test with none left.",
+  "lite_first": true
+ },
+ {
+  "id": "long_7",
+  "voice": "man",
+  "text": "Checking found real mistakes too. The two exit stairs were too close together, and the fire pump had a breaker far too small. Both were redesigned.",
+  "lite_first": true
+ },
+ {
+  "id": "long_8",
+  "voice": "woman",
+  "text": "With better glass and a tighter envelope, modelled heating and cooling demand is thirty-eight percent below the code baseline.",
+  "lite_first": true
+ },
+ {
+  "id": "long_9",
+  "voice": "man",
+  "text": "Shops and a cafe at street level, offices, then homes. This is an educational design. A real building needs licensed architects and engineers to check and stamp it.",
+  "lite_first": true
+ }
 ]
