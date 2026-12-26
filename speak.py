@@ -5,8 +5,8 @@ CAST={'v':('Puck',"A fast talking, smooth salesman character in an animated film
       'a':('Kore',"A calm, sharp young businesswoman character in an animated film. Dry wit, confident, unhurried. Read every line with a long pause between lines.")}
 for who,(voice,style) in CAST.items():
     text=' <long pause> '.join(t for w,t in lines if w==who)
-    for model in ('gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-pro-preview-tts','gemini-2.5-flash-preview-tts'):
-        body={"contents":[{"role":"user","parts":[{"text":text,"speech_metadata":{"style":style}}]}],
+    for model in ('gemini-2.5-flash-preview-tts',):
+        body={"contents":[{"role":"user","parts":[{"text":"Say this as "+style.split(".")[0].lower()+", pausing clearly between sentences:\n"+text.replace(" <long pause> ","\n\n")}]}],
               "generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"voice":voice}}}}
         req=urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             json.dumps(body).encode(),{"x-goog-api-key":os.environ['GEMINI_API_KEY'],"Content-Type":"application/json"})
