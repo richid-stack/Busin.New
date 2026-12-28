@@ -7,10 +7,10 @@ MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
 STYLE = "calm, confident documentary narrator; warm and unhurried"
 
 
-def speak(model, voice, text):
+def speak(model, voice, text, style):
     body = {"model": model,
             "input": [{"type": "user_input", "content": [{"type": "text", "text": text,
-                       "annotations": [{"type": "speech_metadata", "style": STYLE}]}]}],
+                       "annotations": [{"type": "speech_metadata", "style": style}]}]}],
             "response_format": {"type": "audio"},
             "generation_config": {"speech_config": [{"voice": voice}]}}
     req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions",
@@ -27,11 +27,11 @@ CLIPS = json.load(open("narration/clips.json", encoding="utf-8"))
 os.makedirs("narration/clips", exist_ok=True)
 
 
-def record(text, voice, models):
+def record(text, voice, models, style):
     for model in models:
         for attempt in range(4):
             try:
-                return speak(model, voice, text), model
+                return speak(model, voice, text, style), model
             except urllib.error.HTTPError as e:
                 body = e.read().decode(errors="replace").replace(KEY, "***")
                 print(model, "HTTP", e.code, body[:300], flush=True)
@@ -50,7 +50,8 @@ for c in CLIPS:
     path = "narration/clips/%s_%s" % (c["id"], stamp)
     if os.path.exists(path + ".mp3") or os.path.exists(path + ".wav"):
         continue
-    audio, model = record(c["text"], VOICES[c["voice"]], MODELS[::-1] if c.get("lite_first") else MODELS)
+    audio, model = record(c["text"], VOICES[c["voice"]], MODELS[::-1] if c.get("lite_first") else MODELS,
+                          c.get("style", STYLE))
     if audio is None:
         missing += 1
         continue

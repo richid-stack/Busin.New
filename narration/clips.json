@@ -112,5 +112,19 @@
   "voice": "man",
   "text": "If the lifts can't be used, two exit stairs lead the way down.",
   "lite_first": true
+ },
+ {
+  "id": "outro_1",
+  "voice": "woman",
+  "lite_first": true,
+  "style": "warm, heartfelt and unhurried, like the closing lines of a beautiful advert",
+  "text": "Before there are walls, someone imagines you inside them. At Art Ink Three D, we design for the morning light across your floor, the quiet at the end of a long day, and the door you're always glad to open. Art Ink Three D. Every line, for the life within."
+ },
+ {
+  "id": "outro_2",
+  "voice": "woman",
+  "lite_first": true,
+  "style": "warm, bright and inviting, smiling, not salesy",
+  "text": "If this moved you, follow, like and subscribe. Visit us at Art Ink Three D. We've only just begun to build."
  }
 ]
