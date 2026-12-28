@@ -82,5 +82,35 @@
   "voice": "man",
   "text": "Shops and a cafe at street level, offices, then homes. This is an educational design. A real building needs licensed architects and engineers to check and stamp it.",
   "lite_first": true
+ },
+ {
+  "id": "walk_1",
+  "voice": "man",
+  "text": "Now, step inside. The lobby, and three lifts to the offices and homes above.",
+  "lite_first": true
+ },
+ {
+  "id": "walk_2",
+  "voice": "woman",
+  "text": "Up to level eight, the highest floor of apartments.",
+  "lite_first": true
+ },
+ {
+  "id": "walk_3",
+  "voice": "man",
+  "text": "Along the corridor, to apartment eight oh one.",
+  "lite_first": true
+ },
+ {
+  "id": "walk_4",
+  "voice": "woman",
+  "text": "A one bedroom corner home, with the city on two sides.",
+  "lite_first": true
+ },
+ {
+  "id": "walk_5",
+  "voice": "man",
+  "text": "If the lifts can't be used, two exit stairs lead the way down.",
+  "lite_first": true
  }
 ]
