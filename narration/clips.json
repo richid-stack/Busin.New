@@ -245,5 +245,40 @@
   "lite_first": true,
   "style": "bright, intriguing and confident, a little quick, like the voice of a great short video",
   "text": "Eight storeys, a basement, and a street to stand on."
+ },
+ {
+  "id": "halo_1",
+  "voice": "woman",
+  "lite_first": true,
+  "style": "bright, intriguing and confident, a little quick, like the voice of a great short video",
+  "text": "Could a home float?"
+ },
+ {
+  "id": "halo_2",
+  "voice": "man",
+  "lite_first": true,
+  "style": "bright, intriguing and confident, a little quick, like the voice of a great short video",
+  "text": "Twenty-six homes. One ring."
+ },
+ {
+  "id": "halo_3",
+  "voice": "woman",
+  "lite_first": true,
+  "style": "bright, intriguing and confident, a little quick, like the voice of a great short video",
+  "text": "Hung over a lake, from two crossed arches."
+ },
+ {
+  "id": "halo_4",
+  "voice": "man",
+  "lite_first": true,
+  "style": "bright, intriguing and confident, a little quick, like the voice of a great short video",
+  "text": "This is Halofall."
+ },
+ {
+  "id": "halo_end",
+  "voice": "woman",
+  "lite_first": true,
+  "style": "bright, intriguing and confident, a little quick, like the voice of a great short video",
+  "text": "Follow Art Ink Three D. We've only just begun to build."
  }
 ]
